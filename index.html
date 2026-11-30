@@ -1,0 +1,1554 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#F0EEE6" />
+<title>NASP AI — нейросеть</title>
+<script>(function(){try{var t=localStorage.getItem('NASP AI_theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F0EEE6;--panel:#FAF9F5;--card:#fff;--ink:#1F1E1D;--ink2:#55524C;--muted:#8A867D;--line:#E4E0D4;--line2:#D8D3C4;--accent:#C96442;--accent-hover:#B4553A;--accent-soft:#F5E6DF;--err:#B4432F;--err-soft:#FBEDE9;--code-bg:#1F1E1D;--code-ink:#EDEAE3;--code-line:#3A3733;--radius:14px;--shadow:0 1px 2px rgba(31,30,29,.06),0 8px 24px -12px rgba(31,30,29,.14);color-scheme:light}
+[data-theme="dark"]{--bg:#141312;--panel:#1B1A18;--card:#232220;--ink:#EDEAE3;--ink2:#B6B1A6;--muted:#8C877D;--line:#2C2A27;--line2:#3A3733;--accent:#E08159;--accent-hover:#EC9270;--accent-soft:#3B2A22;--err:#E57762;--err-soft:#33201C;--code-bg:#0E0D0C;--code-ink:#E4E0D8;--code-line:#2A2724;--shadow:0 1px 2px rgba(0,0,0,.5),0 10px 30px -14px rgba(0,0,0,.8);color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;transition:background .25s,color .25s;overscroll-behavior-y:none}
+.screen{display:none}button,select,textarea,input{font-family:inherit}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--line2);border-radius:99px;border:3px solid var(--bg)}
+*{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+.brand{display:inline-flex;align-items:center;gap:9px}
+.mark{width:20px;height:20px;color:var(--accent);flex:none;transition:transform .4s cubic-bezier(.4,0,.2,1)}
+.brand:hover .mark{transform:rotate(90deg)}
+.wordmark{font-family:"Instrument Serif",Georgia,serif;font-size:26px;letter-spacing:-.02em;line-height:1}
+.serif{font-family:"Instrument Serif",Georgia,serif;font-weight:400;letter-spacing:-.015em}
+.btn{font-size:14px;font-weight:500;border-radius:10px;border:1px solid transparent;padding:10px 16px;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:none;color:inherit;min-height:42px}
+.btn.primary{background:var(--accent);color:#fff}.btn.primary:hover{background:var(--accent-hover)}
+.btn.ghost{border-color:var(--line2);color:var(--ink)}.btn.ghost:hover{background:var(--card)}
+.btn.sm{padding:7px 12px;font-size:13px;min-height:34px}.btn.full{width:100%}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.icon-btn{width:38px;height:38px;flex:none;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink2);cursor:pointer;display:grid;place-items:center;font-size:15px;transition:.15s;padding:0}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent)}.icon-btn:active{transform:scale(.94)}
+.input{width:100%;font:inherit;padding:11px 13px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);outline:none;transition:.15s}
+.input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:32px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 17px) 52%,calc(100% - 12px) 52%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;color:var(--ink)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+.link{color:var(--accent);text-decoration:none;font-size:13px}.link:hover{text-decoration:underline}
+.only-mobile{display:none}
+#screen-auth.active{display:flex;align-items:center;justify-content:center;min-height:100dvh;padding:24px}
+.float-theme{position:fixed;top:14px;right:14px;z-index:20}
+.auth-wrap{width:100%;max-width:430px;text-align:center;animation:rise .45s cubic-bezier(.2,.7,.3,1) both}
+.auth-title{font-size:clamp(30px,7vw,38px);margin:26px 0 10px}
+.auth-sub{color:var(--ink2);margin:0 auto 26px;max-width:350px;font-size:14.5px}
+.auth-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);text-align:left;display:flex;flex-direction:column;gap:12px}
+.field-label{font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.error{color:var(--err);font-size:13px}
+.divider{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.hint{color:var(--muted);font-size:12.5px;margin-top:18px}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+#screen-plans.active{display:block;min-height:100dvh;padding:26px 20px 72px;overflow:auto}
+.plans-wrap{max-width:1040px;margin:0 auto}
+.plans-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:30px}
+.plans h1{font-size:clamp(32px,7vw,42px);margin:0 0 8px}
+.plans .sub{color:var(--ink2);margin:0 0 28px;max-width:620px}
+.plans-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:15px;position:relative;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s}
+.plan:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(31,30,29,.06),0 18px 40px -18px rgba(31,30,29,.28)}
+.plan.featured{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset,var(--shadow)}
+.plan .tag{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.plan h3{margin:0;font-family:"Instrument Serif",serif;font-size:22px;font-weight:400}
+.plan .price{font-family:"Instrument Serif",serif;font-size:34px;line-height:1}
+.plan .price small{font-family:Inter,sans-serif;font-size:12.5px;color:var(--muted);margin-left:6px}
+.plan ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:9px;font-size:13.5px;color:var(--ink2);flex:1}
+.plan li{display:flex;gap:9px;align-items:flex-start}
+.plan li::before{content:"✳";color:var(--accent);font-size:11px;line-height:1.7}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:39;opacity:0;pointer-events:none;transition:opacity .22s;backdrop-filter:blur(2px)}
+.scrim.on{opacity:1;pointer-events:auto}
+#screen-app.active{display:grid;grid-template-columns:280px 1fr;height:100dvh;overflow:hidden}
+.sidebar{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:16px;padding:16px;height:100dvh;overflow:auto;min-height:0}
+.side-new{border:1px solid var(--line2);border-radius:10px;background:var(--card);padding:11px;font-size:13.5px;cursor:pointer;color:var(--ink);text-align:left;display:flex;gap:8px;align-items:center;min-height:42px;transition:.15s}
+.side-new:hover{border-color:var(--accent);color:var(--accent)}
+.side-label{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.models{display:flex;flex-direction:column;gap:4px}
+.mbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 11px;border-radius:10px;border:1px solid transparent;cursor:pointer;text-align:left;width:100%;background:none;color:inherit;transition:.15s}
+.mbtn:hover:not(:disabled){background:var(--card)}
+.mbtn.active{background:var(--card);border-color:var(--line2)}
+.mbtn:disabled{opacity:.42;cursor:not-allowed}
+.mbtn .nm{font-size:13.5px;font-weight:500;display:flex;gap:6px;align-items:center}
+.mbtn .ds{font-size:11.5px;color:var(--muted)}
+.dlg-list{display:flex;flex-direction:column;gap:3px;max-height:32vh;overflow:auto;padding-right:2px}
+.dlg{display:flex;align-items:center;gap:4px;border-radius:10px;border:1px solid transparent;transition:.15s}
+.dlg:hover{background:var(--card)}
+.dlg.active{background:var(--card);border-color:var(--line2)}
+.dlg-open{flex:1;min-width:0;text-align:left;background:none;border:0;color:inherit;font-size:13px;padding:9px 4px 9px 10px;cursor:pointer;border-radius:10px}
+.dlg-t{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dlg-s{display:block;font-size:10.5px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.dlg-x{background:none;border:0;color:var(--muted);cursor:pointer;font-size:12px;padding:6px 9px;border-radius:8px;opacity:0;transition:.15s}
+.dlg:hover .dlg-x{opacity:1}
+.dlg-x:hover{color:var(--err);background:var(--err-soft)}
+.meter-bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter-bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .7s cubic-bezier(.2,.7,.3,1)}
+.meter-text{font-size:12px;color:var(--ink2);margin-top:7px;display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
+.session-row{font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-variant-numeric:tabular-nums;align-items:center}
+.session-row b{color:var(--ink2);font-weight:500}
+.session-row b.ok{color:var(--accent)}
+.session-row b.warn{color:#C9A227}
+.unit-btn{background:none;border:0;color:var(--accent);cursor:pointer;font:inherit;font-size:11.5px;padding:0;border-bottom:1px dotted var(--accent)}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.plan-badge{display:inline-flex;align-self:flex-start;font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:4px 9px;border-radius:99px}
+.key-mini{color:var(--muted);word-break:break-all;font-size:11.5px;cursor:pointer}
+.key-mini:hover{color:var(--accent)}
+.main{display:flex;flex-direction:column;height:100dvh;min-width:0;min-height:0;position:relative}
+.topbar{display:flex;align-items:center;gap:10px;padding:11px 18px;border-bottom:1px solid var(--line);background:var(--bg);flex:none}
+.topbar-title{font-size:14px;font-weight:500;line-height:1.25;min-width:0;overflow:hidden}
+.topbar-title>div:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-title .sub{font-size:11.5px;color:var(--muted);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.topbar-right .select{width:auto;min-width:152px;padding-top:8px;padding-bottom:8px;font-size:13px}
+.chat{flex:1;overflow:auto;padding:22px 0 8px;min-height:0;overflow-anchor:none}
+.msg{max-width:800px;margin:0 auto;padding:0 20px;display:flex;gap:12px;animation:msgIn .3s cubic-bezier(.2,.7,.3,1) both}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.msg.user{justify-content:flex-end}
+.user-col{display:flex;flex-direction:column;align-items:flex-end;gap:5px;max-width:85%;min-width:0}
+.msg.user .bubble{background:var(--card);border:1px solid var(--line);border-radius:16px 16px 5px 16px;padding:11px 16px;white-space:pre-wrap;line-height:1.55;box-shadow:0 1px 1px rgba(0,0,0,.03);word-break:break-word;max-width:100%}
+.msg.bot{margin-top:20px;align-items:flex-start}
+.avatar{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:12px;flex:none;margin-top:3px;box-shadow:0 0 0 4px var(--accent-soft)}
+.msg .body{flex:1;min-width:0}
+.md{line-height:1.68;min-width:0;overflow-wrap:anywhere}
+.md p{margin:0 0 11px}.md p:last-child{margin-bottom:0}
+.md h3,.md h4,.md h5,.md h6{font-family:"Instrument Serif",Georgia,serif;font-weight:400;letter-spacing:-.01em;margin:18px 0 8px;line-height:1.25}
+.md h3{font-size:23px}.md h4{font-size:20px}.md h5{font-size:18px}.md h6{font-size:16px}
+.md ul,.md ol{margin:0 0 11px;padding-left:22px}
+.md li{margin-bottom:5px}.md li::marker{color:var(--accent)}
+.md a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--accent-soft)}
+.md a:hover{border-bottom-color:var(--accent)}
+.md hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+.md pre{background:var(--code-bg);color:var(--code-ink);padding:14px 16px;border-radius:10px;overflow:auto;font-size:12.8px;line-height:1.55;max-width:100%}
+.md code{font-family:ui-monospace,Menlo,monospace;font-size:.9em;background:var(--accent-soft);padding:1px 5px;border-radius:5px;color:var(--accent)}
+.md blockquote{border-left:3px solid var(--line2);margin:0 0 11px;padding:2px 0 2px 12px;color:var(--ink2)}
+.code-block{margin:0 0 12px;border-radius:10px;overflow:hidden;border:1px solid var(--code-line);background:var(--code-bg)}
+.code-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;background:rgba(255,255,255,.05);border-bottom:1px solid var(--code-line);color:#B9B4A8;font:11.5px/1 ui-monospace,Menlo,monospace}
+.code-copy{background:rgba(255,255,255,.09);border:0;color:#D9D5CB;font-size:11.5px;padding:4px 9px;border-radius:6px;cursor:pointer;transition:.15s}
+.code-copy:hover{background:var(--accent);color:#fff}
+.code-block pre{margin:0;border-radius:0;background:transparent;padding:14px 16px}
+.code-block pre code{background:none;padding:0;color:inherit;font-size:12.8px}
+.msg-foot{display:flex;align-items:center;gap:10px;margin-top:7px;flex-wrap:wrap}
+.msg-meta{display:flex;gap:11px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.4}
+.msg-meta span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.msg-meta .m-i{font-size:10.5px;opacity:.85}
+.msg-meta .exact{color:var(--accent)}
+.msg-meta .calc{color:var(--ink2)}
+.msg-meta .approx{color:var(--muted)}
+.user-meta{justify-content:flex-end;font-size:11px}
+.msg-actions{display:flex;gap:4px;margin-left:auto;opacity:0;transition:opacity .2s}
+.msg.bot:hover .msg-foot .msg-actions,.msg-actions:focus-within{opacity:1}
+.act{font-size:12px;color:var(--muted);background:none;border:0;cursor:pointer;padding:5px 8px;border-radius:8px;display:inline-flex;gap:5px;align-items:center;transition:.15s}
+.act:hover{background:var(--accent-soft);color:var(--accent)}
+.msg.err .md{color:var(--err);background:var(--err-soft);border:1px solid var(--err);border-radius:10px;padding:11px 14px}
+.caret{display:inline-block;width:7px;height:15px;background:var(--accent);border-radius:2px;vertical-align:-2px;margin-left:3px;animation:blink 1s steps(2,start) infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.dots{display:inline-flex;gap:5px;padding:6px 0}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:bounce 1.1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+.empty{max-width:660px;margin:6vh auto 0;padding:0 20px;text-align:center;animation:msgIn .35s both}
+.empty-mark{width:52px;height:52px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:21px;margin:0 auto 18px}
+.empty h2{font-family:"Instrument Serif",serif;font-size:clamp(26px,6vw,32px);font-weight:400;margin:0 0 8px}
+.empty p{color:var(--ink2);font-size:14.5px;margin:0 0 20px}
+.switch-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:20px}
+.switch-btn{font-size:12.5px;font-weight:500;padding:8px 14px;border-radius:99px;border:1px solid var(--line2);background:var(--card);color:var(--ink2);cursor:pointer;transition:.15s}
+.switch-btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.switch-btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.switch-btn:disabled{opacity:.4;cursor:not-allowed}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip-btn{background:var(--card);border:1px solid var(--line2);border-radius:99px;padding:9px 15px;font-size:13px;cursor:pointer;color:var(--ink2);transition:.15s}
+.chip-btn:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+.composer-wrap{max-width:800px;width:100%;margin:0 auto;padding:0 20px 14px;flex:none}
+.composer{display:flex;align-items:flex-end;gap:8px;background:var(--card);border:1px solid var(--line2);border-radius:16px;padding:8px 8px 8px 16px;box-shadow:var(--shadow);transition:border-color .2s,box-shadow .2s}
+.composer:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft),var(--shadow)}
+.composer textarea{flex:1;border:0;outline:none;resize:none;font:15px/1.55 inherit;padding:8px 0;max-height:180px;background:transparent;color:var(--ink)}
+.send-btn{width:36px;height:36px;border-radius:10px;border:0;background:var(--accent);color:#fff;font-size:17px;cursor:pointer;display:grid;place-items:center;flex:none;transition:.15s}
+.send-btn:hover{background:var(--accent-hover)}.send-btn:active{transform:scale(.92)}
+.send-btn.stop{background:var(--ink2);font-size:11px}.send-btn.stop:hover{background:var(--ink)}
+.composer-hint{text-align:center;font-size:11.5px;color:var(--muted);margin-top:8px}
+.composer-hint kbd{font:inherit;background:var(--card);border:1px solid var(--line2);border-radius:5px;padding:1px 5px;font-size:11px}
+@media (hover:none){.composer-hint{display:none}.dlg-x{opacity:1}}
+.to-bottom{position:absolute;right:20px;bottom:104px;width:36px;height:36px;border-radius:50%;background:var(--card);border:1px solid var(--line2);color:var(--ink2);box-shadow:var(--shadow);cursor:pointer;display:grid;place-items:center;font-size:15px;opacity:0;pointer-events:none;transform:translateY(8px);transition:.2s;z-index:5}
+.to-bottom.on{opacity:1;pointer-events:auto;transform:none}
+.to-bottom:hover{color:var(--accent);border-color:var(--accent)}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.42);backdrop-filter:blur(3px);display:grid;place-items:center;padding:18px;z-index:50}
+.modal-bg[hidden]{display:none}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:490px;width:100%;box-shadow:var(--shadow);animation:rise .25s cubic-bezier(.2,.7,.3,1) both;max-height:86vh;overflow:auto}
+.modal h3{font-family:"Instrument Serif",serif;font-weight:400;font-size:24px;margin:0 0 12px}
+.modal p.lead{font-size:13.5px;color:var(--ink2);margin:0 0 14px;line-height:1.55}
+.key-box{background:var(--panel);border:1px dashed var(--line2);border-radius:10px;padding:14px;word-break:break-all;font-size:13px;user-select:all}
+.diag-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.diag-row:last-of-type{border-bottom:0}
+.diag-row b{font-variant-numeric:tabular-nums;text-align:right;word-break:break-all}
+.diag-row b.hot{color:var(--accent)}
+.diag-row .input{width:130px;padding:7px 10px;font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.diag-pre{background:var(--panel);border:1px solid var(--line2);border-radius:10px;padding:11px;font:12px/1.5 ui-monospace,Menlo,monospace;overflow:auto;max-height:170px;margin:10px 0 0;white-space:pre-wrap;word-break:break-all}
+.diag-note{font-size:12.5px;color:var(--ink2);background:var(--accent-soft);border-radius:9px;padding:10px 12px;margin-top:12px;line-height:1.5}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:10px;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:calc(100vw - 32px);text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media (max-width:1024px){#screen-app.active{grid-template-columns:250px 1fr}.sidebar{padding:14px}}
+@media (max-width:860px){
+.only-mobile{display:grid}
+#screen-app.active{grid-template-columns:1fr}
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:284px;max-width:86vw;z-index:40;transform:translateX(-105%);transition:transform .26s cubic-bezier(.4,0,.2,1);box-shadow:0 0 50px rgba(0,0,0,.35);padding:16px;height:100dvh}
+.sidebar.open{transform:none}
+.topbar{padding:9px 12px;gap:8px}
+.topbar-right .select{min-width:0;width:120px;font-size:12.5px;padding:7px 26px 7px 10px;background-position:calc(100% - 14px) 52%,calc(100% - 9px) 52%}
+.chat{padding:14px 0 6px}.msg{padding:0 14px;gap:9px}.user-col{max-width:90%}
+.composer-wrap{padding:0 12px calc(10px + env(safe-area-inset-bottom))}
+.composer{padding:6px 6px 6px 14px;border-radius:14px}
+.composer textarea,.input{font-size:16px}
+.empty{margin-top:3vh;padding:0 16px}
+.chip-btn{font-size:12.5px;padding:8px 13px}
+.plans-head{margin-bottom:22px}
+#screen-plans.active{padding:20px 14px 60px}
+#screen-auth.active{padding:16px}
+.auth-card{padding:18px}
+.modal{padding:18px}
+.modal-actions .btn{flex:1}
+.to-bottom{bottom:96px;right:14px}
+.msg-actions{opacity:1}
+.msg-meta{font-size:11px;gap:9px}
+.dlg-list{max-height:26vh}
+}
+@media (max-width:380px){.topbar-right .select{width:104px}.avatar{display:none}}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important}}
+</style>
+</head>
+<body>
+
+<div id="screen-auth" class="screen active">
+  <button class="icon-btn theme-toggle float-theme" title="Сменить тему" aria-label="Сменить тему">☾</button>
+  <div class="auth-wrap">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 24 24" fill="none"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span class="wordmark">NASP AI</span>
+    </div>
+    <h1 class="serif auth-title">Вход по API-ключу</h1>
+    <p class="auth-sub">Доступ к моделям NASP AI move 0.6 и NASP AI code 0.34 открывается только по ключу. Диалоги хранятся в облаке и синхронизируются между устройствами.</p>
+    <div class="auth-card">
+      <label class="field-label" for="key-input">API-ключ</label>
+      <input id="key-input" class="input mono" placeholder="mwq-…" autocomplete="off" spellcheck="false" />
+      <button id="login-btn" class="btn primary full">Войти</button>
+      <div id="auth-error" class="error" hidden></div>
+      <div class="divider"><span>или</span></div>
+      <button id="to-plans" class="btn ghost full">Получить подписку</button>
+    </div>
+    <p class="hint">Ключ выдаёт администратор или он оформляется в разделе подписок.</p>
+  </div>
+</div>
+
+<div id="screen-plans" class="screen">
+  <div class="plans-wrap plans">
+    <div class="plans-head">
+      <div class="brand">
+        <svg class="mark" viewBox="0 0 24 24" fill="none"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span class="wordmark">NASP AI</span>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="icon-btn theme-toggle" title="Сменить тему" aria-label="Сменить тему">☾</button>
+        <button class="btn ghost sm" id="plans-back">← Назад</button>
+      </div>
+    </div>
+    <h1 class="serif">Подписки</h1>
+    <p class="sub">Все тарифы работают только через API-ключ. Ключ выдаётся сразу после оформления.</p>
+    <div class="plans-grid" id="plans-grid"></div>
+    <p class="hint">Демо-оплата: списание средств не производится.</p>
+  </div>
+</div>
+
+<div id="screen-app" class="screen">
+  <div class="scrim" id="scrim"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand" style="padding:2px 4px 6px">
+      <svg class="mark" viewBox="0 0 24 24" fill="none"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span class="wordmark" style="font-size:22px">NASP AI</span>
+    </div>
+
+    <button class="side-new" id="new-chat">＋ Новый диалог</button>
+
+    <div class="side-section">
+      <div class="side-label">Диалоги</div>
+      <div class="dlg-list" id="dlg-list"></div>
+    </div>
+
+    <div class="side-section">
+      <div class="side-label">Модель</div>
+      <div class="models" id="model-list"></div>
+    </div>
+
+    <div class="side-section">
+      <div class="side-label">Расчётные единицы</div>
+      <div class="meter-bar"><i id="meter-fill"></i></div>
+      <div class="meter-text"><span id="meter-text">—</span><span id="meter-pct"></span></div>
+      <div class="session-row"><span>За сессию</span><b id="session-tokens">0</b></div>
+      <div class="session-row"><span>Подсчёт</span><b id="cnt-mode">загрузка…</b></div>
+      <div class="session-row"><span>Единицы</span><b><button class="unit-btn" id="unit-btn">×1</button></b></div>
+      <div class="session-row"><span>Хранение</span><b id="cloud-mode">локально</b></div>
+      <button class="btn ghost sm full" id="diag-btn" style="margin-top:10px">ⓘ Диагностика токенов</button>
+    </div>
+
+    <div class="side-foot">
+      <div class="plan-badge" id="plan-badge">—</div>
+      <div class="key-mini mono" id="key-mini" title="Скопировать ключ"></div>
+      <a class="link" id="admin-link" href="admin.html" hidden>Админ-консоль →</a>
+      <button class="btn ghost sm full" id="logout">Выйти</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn only-mobile" id="menu-btn" aria-label="Меню">☰</button>
+      <div class="topbar-title">
+        <div id="topbar-title">Новый диалог</div>
+        <div class="sub" id="topbar-sub">—</div>
+      </div>
+      <div class="topbar-right">
+        <select class="input select" id="model-select" aria-label="Выбор модели"></select>
+        <button class="icon-btn theme-toggle" title="Сменить тему" aria-label="Сменить тему">☾</button>
+      </div>
+    </header>
+
+    <div class="chat" id="chat"></div>
+    <button class="to-bottom" id="to-bottom" aria-label="К последнему сообщению">↓</button>
+
+    <div class="composer-wrap">
+      <div class="composer">
+        <textarea id="input" rows="1" placeholder="Спросите что-нибудь…"></textarea>
+        <button id="send" class="send-btn" title="Отправить (Enter)">↑</button>
+      </div>
+      <div class="composer-hint"><kbd>Enter</kbd> — отправить · <kbd>Shift</kbd>+<kbd>Enter</kbd> — новая строка · <kbd>Ctrl</kbd>+<kbd>K</kbd> — новый диалог</div>
+    </div>
+  </main>
+</div>
+
+<div class="modal-bg" id="modal-bg" hidden>
+  <div class="modal">
+    <h3 id="modal-title"></h3>
+    <div id="modal-body"></div>
+    <div class="modal-actions" id="modal-actions"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL = 'https://bojcolgpjlvfaabhshzv.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_RpzuOnNhttPwPTsvn9v4HQ__sWroSJL';
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const $ = (s, r = document) => r.querySelector(s);
+const nf = new Intl.NumberFormat('ru-RU');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+const MODELS = {
+  move: { name: 'NASP AI move 0.6', desc: 'бытовые задачи', qKey: 'move_quality', aKey: 'allow_move' },
+  code: { name: 'NASP AI code 0.34', desc: 'код и спец. задачи', qKey: 'code_quality', aKey: 'allow_code' }
+};
+
+const SYSTEM = {
+  move: 'Ты — NASP AI move 0.6, быстрый и дружелюбный ассистент платформы NASP AI. Ты специализируешься на бытовых и повседневных задачах: планирование, покупки, поездки, документы, здоровье, обучение простыми словами, рецепты, советы. Отвечай по-русски, ясно и по делу, структурируй ответ, не выдумывай факты. Ты не заменяешь врача, юриста или финансового консультанта — предупреждай, когда вопрос требует специалиста.',
+  code: 'Ты — NASP AI code 0.34, инженерный ассистент платформы NASP AI. Ты специализируешься на программировании и специальных технических вопросах: написание и рефакторинг кода, отладка, архитектура, SQL, DevOps, алгоритмы, разбор документации. Пиши корректный современный код, объясняй решения, указывай на подводные камни. Отвечай по-русски, код и идентификаторы — на языке оригинала.'
+};
+
+const PLANS = [
+  { id: 'standart', name: 'NASP AI Standart', price: '0,25 $', period: 'за 7 дней', tag: 'лёгкий старт',
+    perks: ['Урезанный доступ к NASP AI move 0.6', 'NASP AI code 0.34 — недоступен', '20 000 расчётных единиц', 'Ключ действует 7 дней', 'Диалоги в облаке'] },
+  { id: 'plus', name: 'NASP AI Plus', price: '0,60 $', period: 'за 7 дней', tag: 'баланс',
+    perks: ['Полный доступ к NASP AI move 0.6', 'Сильно урезанный NASP AI code 0.34', '50 расчётных единиц', 'Ключ действует 7 дней', 'Диалоги в облаке'] },
+  { id: 'max', name: 'NASP AI max', price: '1,10 $', period: 'за месяц', tag: 'всё включено', featured: true,
+    perks: ['Полный доступ к NASP AI move 0.6', 'Полный доступ к NASP AI code 0.34', '100 000 расчётных единиц', 'Ключ действует 14 дней', 'Диалоги в облаке + экспорт'] }
+];
+
+
+const ERR = { invalid_key: 'Ключ не найден', disabled: 'Ключ отключён', expired: 'Срок действия ключа истёк' };
+
+const state = {
+  key: null, info: null, model: 'move', messages: [], provider: null,
+  busy: false, abort: null, sessionTokens: 0,
+  dialogs: [], chatId: null, cloud: false, factor: 1
+};
+
+/* ================= тема ================= */
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem('NASP AI_theme', t); } catch {}
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', t === 'dark' ? '#141312' : '#F0EEE6');
+  updateThemeBtns();
+}
+function updateThemeBtns() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  document.querySelectorAll('.theme-toggle').forEach(b => { b.textContent = dark ? '☀' : '☾'; });
+}
+document.querySelectorAll('.theme-toggle').forEach(b => {
+  b.onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+});
+updateThemeBtns();
+
+/* ================= утилиты ================= */
+function show(id) {
+  document.querySelectorAll('.screen').forEach(el => el.classList.toggle('active', el.id === id));
+  window.scrollTo(0, 0);
+}
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2600);
+}
+function copy(text) {
+  const done = () => toast('Скопировано');
+  const fail = () => toast('Не удалось скопировать');
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, fail);
+  else {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch { fail(); }
+    ta.remove();
+  }
+}
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+const isAllowed = id => !!(state.info && MODELS[id] && state.info[MODELS[id].aKey]);
+const quality = id => Number(state.info?.[MODELS[id]?.qKey] ?? 0) || 0;
+const hasProvider = () => !!(state.provider && state.provider.api_base && state.provider.api_key);
+
+function fmtMs(ms) {
+  if (ms < 1000) return nf.format(ms) + ' мс';
+  const s = ms / 1000;
+  return (s < 10 ? s.toFixed(1) : Math.round(s).toString()).replace('.', ',') + ' с';
+}
+function fmtTok(n) { return nf.format(Math.max(0, Math.round(n))); }
+function renderSession() {
+  const el = $('#session-tokens');
+  if (el) el.textContent = fmtTok(state.sessionTokens);
+}
+
+/* ================= markdown ================= */
+function codeHTML(b) {
+  const lang = b.lang ? `<span>${esc(b.lang)}</span>` : '<span></span>';
+  return `<div class="code-block"><div class="code-head">${lang}<button class="code-copy" data-copy-code="1">Копировать</button></div><pre><code>${esc(b.code)}</code></pre></div>`;
+}
+function md(src) {
+  let s = String(src ?? '').replace(/\r/g, '');
+  const blocks = [];
+  s = s.replace(/```([a-zA-Z0-9+#_-]*)\n?([\s\S]*?)(?:```|$)/g, (_, lang, code) => {
+    blocks.push({ lang: lang || '', code: code.replace(/\n+$/, '') });
+    return '\u0000B' + (blocks.length - 1) + '\u0000';
+  });
+  s = esc(s);
+  s = s.replace(/`([^`\n]+)`/g, '<code>$1</code>')
+       .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+       .replace(/(^|[\s(])\*([^*\n]+)\*/g, '$1<em>$2</em>')
+       .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+       .replace(/(^|[\s>])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>')
+       .replace(/^\s*(?:---|\*\*\*)\s*$/gm, '\u0000HR\u0000');
+
+  const out = [];
+  let list = null;
+  const flush = () => {
+    if (list) { out.push(`<${list.t}>` + list.items.map(i => `<li>${i}</li>`).join('') + `</${list.t}>`); list = null; }
+  };
+  for (const raw of s.split('\n')) {
+    const line = raw.trimEnd();
+    if (line === '\u0000HR\u0000') { flush(); out.push('<hr>'); continue; }
+    if (/\u0000B\d+\u0000/.test(line)) {
+      flush();
+      const rest = line.replace(/\u0000B\d+\u0000/g, '').trim();
+      if (rest) out.push(`<p>${rest}</p>`);
+      line.replace(/\u0000B(\d+)\u0000/g, (_, i) => { out.push(codeHTML(blocks[+i])); return ''; });
+      continue;
+    }
+    if (!line.trim()) { flush(); continue; }
+    const h = line.match(/^(#{1,4})\s+(.*)$/);
+    if (h) { flush(); const lvl = Math.min(6, h[1].length + 2); out.push(`<h${lvl}>${h[2]}</h${lvl}>`); continue; }
+    if (/^&gt;\s?/.test(line)) { flush(); out.push(`<blockquote>${line.replace(/^&gt;\s?/, '')}</blockquote>`); continue; }
+    const ul = line.match(/^\s*[-*•]\s+(.*)$/);
+    if (ul) { if (!list || list.t !== 'ul') { flush(); list = { t: 'ul', items: [] }; } list.items.push(ul[1]); continue; }
+    const ol = line.match(/^\s*\d+[.)]\s+(.*)$/);
+    if (ol) { if (!list || list.t !== 'ol') { flush(); list = { t: 'ol', items: [] }; } list.items.push(ol[1]); continue; }
+    flush();
+    out.push(`<p>${line}</p>`);
+  }
+  flush();
+  return out.join('');
+}
+
+/* ================= модалка ================= */
+function showModal(title, html, actions = []) {
+  $('#modal-title').textContent = title;
+  $('#modal-body').innerHTML = html;
+  const box = $('#modal-actions'); box.innerHTML = '';
+  actions.forEach(a => {
+    const b = document.createElement('button');
+    b.className = 'btn ' + (a.cls || 'ghost');
+    b.textContent = a.label;
+    b.onclick = a.fn;
+    box.appendChild(b);
+  });
+  $('#modal-bg').hidden = false;
+}
+function closeModal() { $('#modal-bg').hidden = true; }
+$('#modal-bg').addEventListener('click', e => { if (e.target.id === 'modal-bg') closeModal(); });
+
+/* ================= токенизатор ================= */
+let tokenize = null;
+let tokName = '';
+
+function heuristicTokens(s) {
+  let cyr = 0, lat = 0, oth = 0;
+  for (const ch of s) {
+    const c = ch.codePointAt(0);
+    if (c >= 0x0400 && c <= 0x052F) cyr++;
+    else if ((c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122)) lat++;
+    else oth++;
+  }
+  return cyr / 1.6 + lat / 3.5 + oth / 2.8;
+}
+
+function countTokens(str) {
+  if (!str) return 0;
+  const s = String(str);
+  if (tokenize) return Math.max(1, tokenize(s));
+  return Math.max(1, Math.round(heuristicTokens(s)));
+}
+
+function paintCntMode() {
+  const el = $('#cnt-mode');
+  if (!el) return;
+  if (tokName) { el.textContent = tokName; el.classList.add('ok'); el.classList.remove('warn'); }
+  else { el.textContent = 'оценка'; el.classList.remove('ok'); el.classList.add('warn'); }
+}
+
+async function loadTokenizer() {
+  const urls = [
+    'https://cdn.jsdelivr.net/npm/gpt-tokenizer@2/+esm',
+    'https://unpkg.com/gpt-tokenizer@2/+esm'
+  ];
+  for (const u of urls) {
+    try {
+      const m = await import(u);
+      const cand = m.encodeO200kBase || m.encodeCl100kBase || m.encode ||
+        (typeof m.default === 'function' ? m.default : null) ||
+        (typeof m.default?.encode === 'function' ? m.default.encode : null);
+      if (typeof cand !== 'function') continue;
+      tokenize = s => { try { return cand(s).length; } catch { return Math.round(heuristicTokens(s)); } };
+      tokName = 'токенизатор';
+      paintCntMode();
+      return;
+    } catch (e) { console.warn('[NASP AI] токенизатор недоступен:', u, e?.message || e); }
+  }
+  tokName = '';
+  paintCntMode();
+}
+
+const MSG_OVERHEAD = 4;
+function promptTokens(system, history) {
+  let n = countTokens(system) + 3;
+  for (const m of history) n += countTokens(m.content) + MSG_OVERHEAD;
+  return n;
+}
+
+/* ================= единицы отображения ================= */
+const UNIT_KEY = 'NASP AI_unit_factor';
+
+function loadFactor() {
+  try {
+    const f = parseFloat(localStorage.getItem(UNIT_KEY));
+    if (Number.isFinite(f) && f > 0) state.factor = f;
+  } catch {}
+}
+function applyFactor(n) { return Math.max(0, Math.round((n || 0) * (state.factor || 1))); }
+function fmtFactor() { return '×' + (Math.round((state.factor || 1) * 100) / 100).toString().replace('.', ','); }
+
+function renderFactor() {
+  const b = $('#unit-btn'); if (b) b.textContent = fmtFactor();
+  const c = $('#cloud-mode'); if (c) c.textContent = state.cloud ? 'облако' : 'локально';
+}
+function setFactor(f) {
+  state.factor = Math.max(0.01, Math.min(100, Number(f) || 1));
+  try { localStorage.setItem(UNIT_KEY, String(state.factor)); } catch {}
+  renderFactor(); renderMeter(); renderChat(); renderSession();
+}
+
+let lastDebug = null;
+
+function askFactor() {
+  const base = lastDebug ? (lastDebug.usage ? lastDebug.usage.total : lastDebug.local) : 0;
+  showModal('Единицы тарификации', `
+    <p class="lead">Панель провайдера считает не токены модели, а свои биллинговые единицы. Введите число из панели за последний ответ — коэффициент посчитается сам и применится и к показу, и к списанию.</p>
+    <div class="diag-row"><span>Токенов модели в последнем ответе</span><b>${base ? fmtTok(base) : '—'}</b></div>
+    <div class="diag-row"><span>Число из панели</span><input class="input" id="fac-in" inputmode="decimal" placeholder="4000"></div>
+    <div class="diag-row"><span>Коэффициент</span><b class="hot" id="fac-calc">${fmtFactor()}</b></div>
+    <div class="diag-note">Если получается ровно ×3 — значит единица провайдера равна трём токенам модели (обычно так считают кириллицу). После применения цифры под ответом совпадут с панелью.</div>`,
+    [
+      { label: 'Сбросить ×1', cls: 'ghost', fn: () => { setFactor(1); closeModal(); toast('Коэффициент ×1'); } },
+      { label: 'Отмена', cls: 'ghost', fn: closeModal },
+      { label: 'Применить', cls: 'primary', fn: () => {
+          const v = parseFloat(String($('#fac-in').value).replace(',', '.').replace(/\s/g, ''));
+          if (!v || !base) return toast('Нужно число из панели и хотя бы один ответ модели');
+          setFactor(v / base);
+          closeModal();
+          toast('Единицы синхронизированы: ' + fmtFactor());
+        } }
+    ]);
+  const inp = $('#fac-in'), calc = $('#fac-calc');
+  inp.focus();
+  inp.addEventListener('input', () => {
+    const v = parseFloat(String(inp.value).replace(',', '.').replace(/\s/g, ''));
+    calc.textContent = (v && base) ? '×' + (Math.round(v / base * 100) / 100).toString().replace('.', ',') : fmtFactor();
+  });
+}
+
+/* ================= диалоги: облако + локальный кэш ================= */
+const LS_CHATS = 'NASP AI_chats_v2';
+
+function uid() { return 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+function titleOf(msgs) {
+  const u = msgs.find(m => m.role === 'user');
+  const t = (u?.content || 'Новый диалог').replace(/\s+/g, ' ').trim();
+  return t.length > 44 ? t.slice(0, 44) + '…' : (t || 'Новый диалог');
+}
+function lsChats() {
+  try { const a = JSON.parse(localStorage.getItem(LS_CHATS) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; }
+}
+function lsSet(list) { try { localStorage.setItem(LS_CHATS, JSON.stringify(list.slice(0, 80))); } catch {} }
+function lsLoad(id) {
+  try { const a = JSON.parse(localStorage.getItem('NASP AI_msgs_' + id) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; }
+}
+function lsSave(id, msgs) { try { localStorage.setItem('NASP AI_msgs_' + id, JSON.stringify(msgs.slice(-80))); } catch {} }
+
+async function cloudList() {
+  try {
+    const { data, error } = await sb.rpc('NASP AI_chats', { p_key: state.key });
+    if (error || !Array.isArray(data)) return null;
+    return data.map(d => ({
+      id: String(d.id), title: d.title || 'Диалог', model: d.model || 'move',
+      updated_at: d.updated_at, count: Number(d.count) || 0
+    }));
+  } catch { return null; }
+}
+async function cloudGet(id) {
+  try {
+    const { data, error } = await sb.rpc('NASP AI_chat_get', { p_key: state.key, p_id: id });
+    if (error || !data?.ok) return null;
+    return Array.isArray(data.messages) ? data.messages : [];
+  } catch { return null; }
+}
+async function cloudSave(id, title, model, msgs) {
+  try {
+    const { data, error } = await sb.rpc('NASP AI_chat_save', {
+      p_key: state.key, p_id: id, p_title: title, p_model: model, p_messages: msgs.slice(-80)
+    });
+    return !error && !!data?.ok;
+  } catch { return false; }
+}
+async function cloudDelete(id) {
+  try {
+    const { data, error } = await sb.rpc('NASP AI_chat_delete', { p_key: state.key, p_id: id });
+    return !error && !!data?.ok;
+  } catch { return false; }
+}
+
+async function refreshDialogs() {
+  const list = await cloudList();
+  if (list) {
+    state.cloud = true;
+    state.dialogs = list;
+    renderDialogs(); renderFactor();
+
+    const local = lsChats().filter(d => !list.some(x => x.id === d.id));
+    let migrated = 0;
+    for (const d of local.slice(0, 25)) {
+      const msgs = lsLoad(d.id);
+      if (msgs.length && await cloudSave(d.id, d.title, d.model, msgs)) migrated++;
+    }
+    if (migrated) {
+      const l2 = await cloudList();
+      if (l2) { state.dialogs = l2; renderDialogs(); }
+      toast('В облако перенесено диалогов: ' + migrated);
+    }
+  } else {
+    state.cloud = false;
+    state.dialogs = lsChats();
+    renderDialogs(); renderFactor();
+  }
+}
+
+function renderDialogs() {
+  const box = $('#dlg-list');
+  if (!box) return;
+  box.innerHTML = '';
+  if (!state.dialogs.length) {
+    box.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:6px 10px">Пока пусто</div>';
+    return;
+  }
+  const seen = new Set();
+  state.dialogs.forEach(d => {
+    if (seen.has(d.id)) return;
+    seen.add(d.id);
+    const row = document.createElement('div');
+    row.className = 'dlg' + (d.id === state.chatId ? ' active' : '');
+    row.dataset.id = d.id;
+    const mname = MODELS[d.model] ? MODELS[d.model].name.replace('NASP AI ', '') : (d.model || '');
+    row.innerHTML =
+      `<button class="dlg-open" type="button">
+         <span class="dlg-t">${esc(d.title || 'Диалог')}</span>
+         <span class="dlg-s">${esc(mname)}${d.count ? ' · ' + d.count + ' сообщ.' : ''}</span>
+       </button>
+       <button class="dlg-x" type="button" title="Удалить диалог">✕</button>`;
+    box.appendChild(row);
+  });
+}
+
+$('#dlg-list').addEventListener('click', async e => {
+  const row = e.target.closest('.dlg');
+  if (!row) return;
+  if (e.target.closest('.dlg-x')) return removeChat(row.dataset.id);
+  await openChat(row.dataset.id);
+});
+
+async function openChat(id) {
+  if (state.busy) return toast('Дождитесь окончания ответа');
+  let msgs = state.cloud ? await cloudGet(id) : null;
+  if (!msgs) msgs = lsLoad(id);
+
+  const meta = state.dialogs.find(d => d.id === id);
+  if (meta?.model && MODELS[meta.model] && isAllowed(meta.model)) {
+    state.model = meta.model;
+    try { localStorage.setItem('NASP AI_model', meta.model); } catch {}
+  }
+  state.chatId = id;
+  state.messages = Array.isArray(msgs) ? msgs : [];
+  renderModels(); renderModelSelect(); renderTopbar(); renderChat(); renderDialogs();
+  closeSidebar();
+}
+
+function newChat() {
+  if (state.busy) return toast('Дождитесь окончания ответа');
+  state.chatId = null;
+  state.messages = [];
+  renderChat(); renderTopbar(); renderDialogs();
+  setTimeout(() => $('#input')?.focus(), 40);
+  closeSidebar();
+}
+
+function removeChat(id) {
+  const d = state.dialogs.find(x => x.id === id);
+  const where = state.cloud ? 'из облака и с этого устройства' : 'с этого устройства';
+  showModal('Удалить диалог', `<p class="lead">«${esc(d?.title || 'Диалог')}» будет удалён ${where}. Отменить нельзя.</p>`, [
+    { label: 'Отмена', cls: 'ghost', fn: closeModal },
+    { label: 'Удалить', cls: 'primary', fn: async () => {
+        closeModal();
+        if (state.cloud) await cloudDelete(id);
+        state.dialogs = state.dialogs.filter(x => x.id !== id);
+        lsSet(state.dialogs);
+        try { localStorage.removeItem('NASP AI_msgs_' + id); } catch {}
+        if (state.chatId === id) { state.chatId = null; state.messages = []; renderChat(); renderTopbar(); }
+        renderDialogs();
+        toast('Диалог удалён');
+      } }
+  ]);
+}
+
+let saveTimer = null;
+function saveChat() {
+  if (!state.messages.length) return;
+  if (!state.chatId) state.chatId = uid();
+  const id = state.chatId;
+  const title = titleOf(state.messages);
+  const msgs = state.messages.slice(-80);
+
+  lsSave(id, msgs);
+  const entry = { id, title, model: state.model, updated_at: new Date().toISOString(), count: state.messages.length };
+  state.dialogs = [entry, ...state.dialogs.filter(d => d.id !== id)];
+  lsSet(state.dialogs);
+  renderDialogs();
+  renderTopbar();
+
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    if (!state.cloud) return;
+    const ok = await cloudSave(id, title, state.model, msgs);
+    if (!ok) { state.cloud = false; renderFactor(); toast('Облако недоступно — сохранено локально'); }
+  }, 700);
+}
+
+/* ================= диагностика ================= */
+function diagHTML() {
+  if (!lastDebug) {
+    return `<p class="lead">Ответов модели ещё не было. Отправьте сообщение и откройте диагностику снова.</p>
+      <div class="diag-note">Если под ответом цифра «ровно в 3 раза меньше», чем в панели провайдера, нажмите «Единицы» в сайдбаре и введите число из панели — коэффициент применится ко всем цифрам.</div>`;
+  }
+  const d = lastDebug;
+  const u = d.usage;
+  const ratio = (u && d.local) ? u.total / d.local : null;
+  const rows = [];
+  rows.push(`<div class="diag-row"><span>Endpoint</span><b>${esc(d.url || '—')}</b></div>`);
+  rows.push(`<div class="diag-row"><span>Модель в запросе</span><b>${esc(d.model || '—')}</b></div>`);
+  rows.push(`<div class="diag-row"><span>Наш подсчёт (${esc(d.localSrc)})</span><b>${fmtTok(d.local)}</b></div>`);
+  if (u) {
+    rows.push(`<div class="diag-row"><span>usage: prompt</span><b>${fmtTok(u.prompt)}</b></div>`);
+    rows.push(`<div class="diag-row"><span>usage: completion</span><b>${fmtTok(u.completion)}</b></div>`);
+    rows.push(`<div class="diag-row"><span>usage: total</span><b class="hot">${fmtTok(u.total)}</b></div>`);
+  } else {
+    rows.push(`<div class="diag-row"><span>usage от провайдера</span><b>нет</b></div>`);
+  }
+  rows.push(`<div class="diag-row"><span>Коэффициент единиц</span><b class="hot">${fmtFactor()}</b></div>`);
+  if (ratio) {
+    const r = Math.round(ratio * 100) / 100;
+    rows.push(`<div class="diag-row"><span>total / наш подсчёт</span><b>×${String(r).replace('.', ',')}</b></div>`);
+    if (Math.abs(ratio - 3) < 0.12) {
+      rows.push(`<div class="diag-note"><b>Это ×3.</b> Провайдер тарифицирует не токены модели, а свои единицы (1 единица = 3 токена, обычно из-за кириллицы). Нажмите «Единицы» → «Применить», чтобы приложение и панель показывали одно и то же.</div>`);
+    } else if (ratio > 1.05) {
+      rows.push(`<div class="diag-note">Провайдер завышает в ${String(r).replace('.', ',')} раза — своя токенизация или кэш промпта.</div>`);
+    } else if (ratio < 0.95) {
+      rows.push(`<div class="diag-note">Провайдер считает меньше: часть промпта, вероятно, ушла в кэш (cached_tokens).</div>`);
+    }
+  }
+  return rows.join('') +
+    `<div class="diag-pre">${esc(JSON.stringify({
+      url: d.url, model: d.model, at: d.at, factor: state.factor,
+      usage: u ? u.raw : null,
+      local: { tokens: d.local, src: d.localSrc, prompt: d.localPrompt, completion: d.localCompletion }
+    }, null, 2))}</div>`;
+}
+
+function openDiag() {
+  showModal('Диагностика токенов', diagHTML(), [
+    { label: 'Единицы', cls: 'ghost', fn: () => { closeModal(); setTimeout(askFactor, 120); } },
+    { label: 'Копировать JSON', cls: 'ghost', fn: () => copy(JSON.stringify(lastDebug, null, 2)) },
+    { label: 'Понятно', cls: 'primary', fn: closeModal }
+  ]);
+  closeSidebar();
+}
+
+/* ================= авторизация ================= */
+function authError(msg) {
+  const el = $('#auth-error');
+  el.textContent = msg; el.hidden = !msg;
+}
+
+async function doLogin(key, silent = false) {
+  key = (key || '').trim();
+  if (!key) return authError('Введите ключ');
+  const btn = $('#login-btn');
+  if (!silent) { btn.disabled = true; btn.textContent = 'Проверка…'; }
+  authError('');
+
+  let data = null, error = null;
+  try {
+    const r = await sb.rpc('meowwq_login', { p_key: key });
+    data = r.data; error = r.error;
+  } catch (e) { error = e; }
+
+  if (!silent) { btn.disabled = false; btn.textContent = 'Войти'; }
+  if (error) return authError('Ошибка сети: ' + (error.message || error));
+  if (!data || !data.ok) return authError(ERR[data?.error] || 'Не удалось войти');
+
+  state.key = key;
+  state.info = data.key;
+  try { localStorage.setItem('NASP AI_key', key); } catch {}
+
+  try {
+    const { data: prov } = await sb.rpc('NASP AI_provider');
+    state.provider = prov || null;
+  } catch { state.provider = null; }
+
+  if (!state.info.allow_move && !state.info.allow_code) {
+    return authError('У ключа нет доступа к моделям');
+  }
+
+  const saved = localStorage.getItem('NASP AI_model');
+  let model = (saved && MODELS[saved] && isAllowed(saved)) ? saved : (state.info.allow_move ? 'move' : 'code');
+  if (!isAllowed(model)) model = state.info.allow_move ? 'move' : 'code';
+  state.model = model;
+
+  await refreshDialogs();
+
+  const first = state.dialogs[0];
+  if (first) {
+    state.chatId = first.id;
+    if (MODELS[first.model] && isAllowed(first.model)) state.model = first.model;
+    const msgs = state.cloud ? await cloudGet(first.id) : lsLoad(first.id);
+    state.messages = Array.isArray(msgs) && msgs.length ? msgs : lsLoad(first.id);
+  } else {
+    state.chatId = null;
+    state.messages = [];
+  }
+
+  enterApp();
+}
+
+function enterApp() {
+  show('screen-app');
+  renderSidebar();
+  renderModels();
+  renderModelSelect();
+  renderTopbar();
+  renderMeter();
+  renderSession();
+  renderFactor();
+  paintCntMode();
+  renderChat();
+  setTimeout(() => $('#input')?.focus(), 60);
+}
+
+function logout() {
+  try { localStorage.removeItem('NASP AI_key'); } catch {}
+  state.key = null; state.info = null; state.model = 'move';
+  state.messages = []; state.dialogs = []; state.chatId = null;
+  state.provider = null; state.sessionTokens = 0; state.cloud = false;
+  lastDebug = null;
+  $('#key-input').value = '';
+  closeSidebar();
+  show('screen-auth');
+}
+
+/* ================= переключение модели ================= */
+function setModel(id) {
+  if (!MODELS[id]) return;
+  if (!isAllowed(id)) { toast('Модель недоступна на вашем тарифе'); renderModels(); renderModelSelect(); return; }
+  if (state.model === id) { closeSidebar(); return; }
+  if (state.busy) return toast('Дождитесь окончания ответа');
+
+  state.model = id;
+  try { localStorage.setItem('NASP AI_model', id); } catch {}
+  renderModels(); renderModelSelect(); renderTopbar();
+  closeSidebar();
+  toast('Модель: ' + MODELS[id].name);
+  if (state.messages.length) saveChat();
+}
+
+/* ================= сайдбар и шапка ================= */
+function renderSidebar() {
+  const i = state.info;
+  $('#plan-badge').textContent = 'NASP AI ' + i.plan + (i.unlimited ? ' · ∞' : '');
+  $('#key-mini').textContent = state.key;
+  $('#admin-link').hidden = !i.is_admin;
+}
+function renderModels() {
+  const list = $('#model-list');
+  list.innerHTML = '';
+  Object.entries(MODELS).forEach(([id, m]) => {
+    const avail = isAllowed(id);
+    const q = quality(id);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'mbtn' + (state.model === id ? ' active' : '');
+    b.dataset.model = id;
+    b.disabled = !avail;
+    b.innerHTML = `<span class="nm">${m.name}${avail ? '' : ' 🔒'}</span>
+      <span class="ds">${avail ? (q >= 100 ? 'полный доступ' : 'урезанный доступ · ' + q + '%') : 'недоступно на тарифе'}</span>`;
+    list.appendChild(b);
+  });
+}
+$('#model-list').addEventListener('click', e => {
+  const b = e.target.closest('.mbtn');
+  if (!b || b.disabled) return;
+  setModel(b.dataset.model);
+});
+function renderModelSelect() {
+  const sel = $('#model-select');
+  sel.innerHTML = '';
+  Object.entries(MODELS).forEach(([id, m]) => {
+    const o = document.createElement('option');
+    o.value = id;
+    o.textContent = m.name + (isAllowed(id) ? '' : ' 🔒');
+    o.disabled = !isAllowed(id);
+    sel.appendChild(o);
+  });
+  sel.value = state.model;
+}
+$('#model-select').addEventListener('change', e => setModel(e.target.value));
+
+function renderTopbar() {
+  const m = MODELS[state.model], q = quality(state.model);
+  $('#topbar-title').textContent = m.name;
+  const d = state.dialogs.find(x => x.id === state.chatId);
+  const acc = q >= 100 ? 'полный доступ' : 'урезанный доступ · ' + q + '%';
+  $('#topbar-sub').textContent = acc + (d ? ' · ' + (d.title || 'диалог') : ' · новый диалог');
+}
+function renderMeter() {
+  const i = state.info;
+  if (!i) return;
+  const fill = $('#meter-fill'), txt = $('#meter-text'), pct = $('#meter-pct');
+  if (i.unlimited) {
+    fill.style.width = '100%';
+    txt.textContent = '∞ безлимит';
+    pct.textContent = nf.format(i.tokens_used) + ' ед.';
+  } else {
+    const used = Math.min(i.tokens_used, i.tokens_limit);
+    const p = i.tokens_limit ? Math.round(used / i.tokens_limit * 100) : 0;
+    fill.style.width = p + '%';
+    txt.textContent = nf.format(used) + ' / ' + nf.format(i.tokens_limit);
+    pct.textContent = p + '%';
+  }
+}
+
+/* ================= чат ================= */
+const chatEl = $('#chat');
+let stick = true;
+
+function nearBottom() { return chatEl.scrollHeight - chatEl.scrollTop - chatEl.clientHeight < 140; }
+function updToBottom() { $('#to-bottom').classList.toggle('on', !stick && state.messages.length > 0); }
+function stickToBottom(force) {
+  if (force) stick = true;
+  if (stick) chatEl.scrollTop = chatEl.scrollHeight;
+  updToBottom();
+}
+chatEl.addEventListener('scroll', () => { stick = nearBottom(); updToBottom(); });
+$('#to-bottom').onclick = () => { stick = true; chatEl.scrollTo({ top: chatEl.scrollHeight, behavior: 'smooth' }); };
+
+const SUGGESTIONS = {
+  move: ['Составь план на неделю, чтобы всё успевать', 'Объясни договор аренды простыми словами', 'Что приготовить из курицы, риса и лука?'],
+  code: ['Напиши SQL-запрос с оконной функцией', 'Отрефактори этот React-компонент', 'Как работает retry с экспоненциальной задержкой?']
+};
+
+function metaHTML(m, isBot) {
+  const meta = m.meta;
+  if (!meta) return '';
+  const parts = [];
+
+  if (isBot && typeof meta.ms === 'number') {
+    parts.push(`<span title="Время генерации"><i class="m-i">⏱</i>${fmtMs(meta.ms)}</span>`);
+  }
+
+  if (typeof meta.tokens === 'number') {
+    const units = applyFactor(meta.tokens);
+    const src = meta.src || 'estimate';
+    let tip, cls = 'calc';
+    if (!isBot) { cls = 'approx'; tip = 'Оценка запроса вместе с историей'; }
+    else if (src === 'provider') { cls = 'exact'; tip = 'Токены по данным провайдера'; }
+    else if (src === 'tokenizer') { cls = 'calc'; tip = 'Посчитано BPE-токенизатором в браузере'; }
+    else { cls = 'approx'; tip = 'Оценка: usage не пришёл, токенизатор не загрузился'; }
+
+    tip += '. Токенов модели: ' + fmtTok(meta.tokens);
+    if (typeof meta.prompt === 'number' && typeof meta.completion === 'number') {
+      tip += ` (запрос ${fmtTok(meta.prompt)} + ответ ${fmtTok(meta.completion)})`;
+    }
+    if (state.factor !== 1) tip += '. Коэффициент единиц: ' + fmtFactor();
+
+    parts.push(`<span class="${cls}" title="${esc(tip)}"><i class="m-i">⛁</i>${fmtTok(units)} ед.</span>`);
+  }
+
+  if (!parts.length) return '';
+  return `<div class="msg-meta${isBot ? '' : ' user-meta'}">${parts.join('')}</div>`;
+}
+
+function actionsHTML(m, i) {
+  const isLast = i === state.messages.length - 1;
+  return `<div class="msg-actions">
+    <button class="act" data-act="copy" data-i="${i}">⧉ Копировать</button>
+    ${isLast && m.role === 'assistant' && !m.error ? `<button class="act" data-act="regen" data-i="${i}">↻ Ещё раз</button>` : ''}
+  </div>`;
+}
+
+function messageNode(m, i) {
+  const div = document.createElement('div');
+  if (m.role === 'user') {
+    div.className = 'msg user';
+    div.innerHTML = `<div class="user-col"><div class="bubble">${esc(m.content)}</div>${metaHTML(m, false)}</div>`;
+  } else {
+    div.className = 'msg bot' + (m.error ? ' err' : '');
+    div.innerHTML = `<div class="avatar">✳</div><div class="body">
+      <div class="md">${m.error ? esc(m.content) : md(m.content)}</div>
+      <div class="msg-foot">
+        ${metaHTML(m, true)}
+        ${m.error ? '' : actionsHTML(m, i)}
+      </div>
+    </div>`;
+  }
+  return div;
+}
+
+function emptyNode() {
+  const id = state.model;
+  const div = document.createElement('div');
+  div.className = 'empty';
+  div.innerHTML = `
+    <div class="empty-mark">✳</div>
+    <h2>Чем помочь?</h2>
+    <p>${MODELS[id].name} · ${id === 'code' ? 'код, архитектура, отладка, SQL.' : 'планы, документы, покупки, обучение.'}</p>
+    <div class="switch-row">
+      ${Object.entries(MODELS).map(([k, m]) => `<button class="switch-btn${state.model === k ? ' on' : ''}" data-switch="${k}" ${isAllowed(k) ? '' : 'disabled'}>${m.name}${isAllowed(k) ? '' : ' 🔒'}</button>`).join('')}
+    </div>
+    <div class="chips">${SUGGESTIONS[id].map(s => `<button class="chip-btn">${esc(s)}</button>`).join('')}</div>`;
+  return div;
+}
+
+function renderChat() {
+  const wasStick = nearBottom();
+  const oldTop = chatEl.scrollTop;
+  chatEl.innerHTML = '';
+  if (!state.messages.length) {
+    chatEl.appendChild(emptyNode());
+    updToBottom();
+    return;
+  }
+  state.messages.forEach((m, i) => chatEl.appendChild(messageNode(m, i)));
+  chatEl.scrollTop = wasStick ? chatEl.scrollHeight : oldTop;
+  stick = nearBottom();
+  updToBottom();
+}
+
+function pushUser(text) {
+  const msg = { role: 'user', content: text, meta: { tokens: countTokens(text) + MSG_OVERHEAD, exact: false, src: 'estimate' } };
+  state.messages.push(msg);
+  const empty = chatEl.querySelector('.empty');
+  if (empty) empty.remove();
+  chatEl.appendChild(messageNode(msg, state.messages.length - 1));
+  stickToBottom(true);
+  saveChat();
+}
+
+chatEl.addEventListener('click', e => {
+  const sw = e.target.closest('[data-switch]');
+  if (sw) { setModel(sw.dataset.switch); return; }
+
+  const chip = e.target.closest('.chip-btn');
+  if (chip) { const t = $('#input'); t.value = chip.textContent; t.focus(); autoGrow(); return; }
+
+  const cc = e.target.closest('[data-copy-code]');
+  if (cc) {
+    const code = cc.closest('.code-block')?.querySelector('code');
+    if (code) copy(code.textContent.trim());
+    return;
+  }
+
+  const act = e.target.closest('[data-act]');
+  if (!act) return;
+  const i = +act.dataset.i;
+  const m = state.messages[i];
+  if (act.dataset.act === 'copy' && m) copy(m.content);
+  if (act.dataset.act === 'regen') regenerate();
+});
+
+/* ================= стриминг ================= */
+function makeStreamer(mdEl) {
+  let text = '';
+  let lastPaint = 0;
+  const paint = caret => {
+    mdEl.innerHTML = md(text) + (caret ? '<span class="caret"></span>' : '');
+    if (stick) chatEl.scrollTop = chatEl.scrollHeight;
+    updToBottom();
+  };
+  return {
+    push(d) {
+      if (!d) return;
+      text += d;
+      const now = performance.now();
+      if (now - lastPaint > 35) { lastPaint = now; paint(true); }
+    },
+    get text() { return text; },
+    end() { paint(false); }
+  };
+}
+
+async function typeOut(stream, full, signal) {
+  const step = Math.max(1, Math.ceil(full.length / 220));
+  for (let i = 0; i < full.length; i += step) {
+    if (signal.aborted) break;
+    stream.push(full.slice(i, i + step));
+    await sleep(16);
+  }
+}
+
+function findUsage(j) {
+  if (!j || typeof j !== 'object') return null;
+  const cands = [j.usage, j.response?.usage, j.data?.usage, j.message?.usage, j.result?.usage];
+  for (const u of cands) {
+    if (!u || typeof u !== 'object') continue;
+    const p = Number(u.prompt_tokens ?? u.input_tokens ?? 0) || 0;
+    const c = Number(u.completion_tokens ?? u.output_tokens ?? 0) || 0;
+    const t = Number(u.total_tokens ?? 0) || (p + c);
+    if (t > 0) return { prompt: p, completion: c, total: t, raw: u };
+  }
+  return null;
+}
+
+async function callProviderStream(modelId, onDelta, signal) {
+  const p = state.provider;
+  const q = quality(modelId);
+  const model = modelId === 'code' ? (p.code_model || 'gpt-4o') : (p.move_model || 'gpt-4o-mini');
+  const maxTokens = q >= 80 ? 1800 : q >= 45 ? 700 : 320;
+
+  let sys = SYSTEM[modelId];
+  if (q < 100) sys += `\n\nОграничение доступа (${q}%): отвечай очень кратко и по существу, без длинных вступлений.`;
+
+  const history = state.messages.filter(m => !m.error).slice(-12).map(m => ({ role: m.role, content: m.content }));
+  const url = p.api_base.replace(/\/+$/, '') + '/chat/completions';
+
+  const base = {
+    model,
+    messages: [{ role: 'system', content: sys }, ...history],
+    max_tokens: maxTokens,
+    temperature: 0.7,
+    stream: true
+  };
+
+  const variants = [
+    { ...base, stream_options: { include_usage: true } },
+    { ...base, usage: { include: true } },
+    { ...base, stream_options: { include_usage: true }, usage: { include: true } },
+    { ...base }
+  ];
+
+  const doFetch = b => fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept': 'text/event-stream, application/json',
+      'Authorization': 'Bearer ' + p.api_key
+    },
+    body: JSON.stringify(b),
+    signal
+  });
+
+  let res = null, lastText = '';
+  for (const b of variants) {
+    let r;
+    try { r = await doFetch(b); } catch (e) { throw e; }
+    if (r.ok) { res = r; break; }
+    lastText = await r.text().catch(() => '');
+    res = r;
+    if (r.status !== 400 && r.status !== 404 && r.status !== 422) break;
+  }
+  if (!res || !res.ok) {
+    throw new Error('провайдер вернул ' + (res?.status ?? '?') + (lastText ? ' · ' + lastText.slice(0, 140) : ''));
+  }
+
+  let usage = null;
+  let acc = '';
+  const push = d => { acc += d; onDelta(d); };
+
+  const ct = res.headers.get('content-type') || '';
+  if (!ct.includes('event-stream') || !res.body) {
+    const data = await res.json().catch(() => null);
+    if (!data) throw new Error('не удалось разобрать ответ провайдера');
+    usage = findUsage(data) || usage;
+    const out = data?.choices?.[0]?.message?.content;
+    if (!out) throw new Error('пустой ответ модели');
+    push(out);
+  } else {
+    const reader = res.body.getReader();
+    const dec = new TextDecoder();
+    let buf = '';
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let idx;
+      while ((idx = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, idx).replace(/\r$/, '').trim();
+        buf = buf.slice(idx + 1);
+        if (!line || line.startsWith(':')) continue;
+        const payload = line.startsWith('data:') ? line.slice(5).trim() : line;
+        if (!payload || payload === '[DONE]') continue;
+        let j;
+        try { j = JSON.parse(payload); } catch { continue; }
+        const u = findUsage(j);
+        if (u) usage = u;
+        const d = j.choices?.[0]?.delta?.content;
+        if (d) push(d);
+      }
+    }
+  }
+
+  const estPrompt = promptTokens(sys, history);
+  const estCompletion = countTokens(acc);
+  const local = estPrompt + estCompletion;
+  const localSrc = tokenize ? 'tokenizer' : 'estimate';
+
+  lastDebug = {
+    at: new Date().toLocaleString('ru-RU'),
+    url, model,
+    usage: usage ? { prompt: usage.prompt, completion: usage.completion, total: usage.total, raw: usage.raw } : null,
+    local, localSrc, localPrompt: estPrompt, localCompletion: estCompletion
+  };
+
+  if (usage && usage.total > 0) {
+    return {
+      exact: true, tokens: usage.total,
+      prompt: usage.prompt || 0, completion: usage.completion || 0,
+      src: 'provider'
+    };
+  }
+  return { exact: false, tokens: local, prompt: estPrompt, completion: estCompletion, src: localSrc };
+}
+
+/* ================= демо-ответ ================= */
+function demoReply(text) {
+  const m = MODELS[state.model].name;
+  const BT = String.fromCharCode(96).repeat(3);
+  const head = `**${m}** · демо-режим\n\nПровайдер модели ещё не подключён, поэтому вместо генерации — эхо вопроса:\n\n> ${String(text).slice(0, 220)}\n\n`;
+  if (state.model === 'code') {
+    const code = 'async function retry(fn, { tries = 3, base = 300 } = {}) {\n  for (let i = 0; i < tries; i++) {\n    try {\n      return await fn();\n    } catch (err) {\n      if (i === tries - 1) throw err;\n      await new Promise(r => setTimeout(r, base * 2 ** i));\n    }\n  }\n}';
+    return head + 'Так ответит модель после подключения провайдера:\n\n' + BT + 'js\n' + code + '\n' + BT;
+  }
+  return head + '1. Админ-консоль → «Провайдер моделей».\n2. Укажите `api_base` и `api_key` любого OpenAI-совместимого endpoint.\n3. «Диагностика токенов» покажет usage и коэффициент.';
+}
+
+/* ================= отправка ================= */
+function setBusyUI(on) {
+  const b = $('#send');
+  if (on) {
+    b.classList.add('stop');
+    b.innerHTML = '■';
+    b.title = 'Остановить';
+    b.disabled = false;
+    b.onclick = stop;
+  } else {
+    b.classList.remove('stop');
+    b.innerHTML = '↑';
+    b.title = 'Отправить (Enter)';
+    b.disabled = false;
+    b.onclick = send;
+  }
+}
+function stop() { if (state.abort) state.abort.abort(); }
+
+async function send() {
+  if (state.busy) return;
+  const t = $('#input');
+  const text = t.value.trim();
+  if (!text) return;
+  const i = state.info;
+  if (i && !i.unlimited && i.tokens_used >= i.tokens_limit) return toast('Расчётные единицы исчерпаны');
+
+  t.value = '';
+  t.style.height = 'auto';
+  stickToBottom(true);
+  pushUser(text);
+  await answer();
+}
+
+async function answer() {
+  const last = state.messages[state.messages.length - 1];
+  if (!last || last.role !== 'user') return;
+
+  state.busy = true;
+  setBusyUI(true);
+  const ac = new AbortController();
+  state.abort = ac;
+
+  const holder = document.createElement('div');
+  holder.className = 'msg bot';
+  holder.innerHTML = '<div class="avatar">✳</div><div class="body"><div class="md"><span class="dots"><i></i><i></i><i></i></span></div></div>';
+  chatEl.appendChild(holder);
+  stickToBottom(true);
+
+  const mdEl = holder.querySelector('.md');
+  const stream = makeStreamer(mdEl);
+
+  let errMsg = null, tokens = 0, promptUsed = 0, completionUsed = 0, src = 'estimate';
+  const t0 = performance.now();
+
+  try {
+    if (hasProvider()) {
+      const r = await callProviderStream(state.model, d => stream.push(d), ac.signal);
+      src = r.src;
+      tokens = Math.round(r.tokens || 0);
+      promptUsed = Math.round(r.prompt || 0);
+      completionUsed = Math.round(r.completion || 0);
+      if (src === 'provider' && !promptUsed && !completionUsed) {
+        completionUsed = countTokens(stream.text);
+        promptUsed = Math.max(0, tokens - completionUsed);
+      }
+    } else {
+      await sleep(420);
+      const full = demoReply(last.content);
+      if (ac.signal.aborted) throw Object.assign(new Error('aborted'), { name: 'AbortError' });
+      await typeOut(stream, full, ac.signal);
+      promptUsed = promptTokens(SYSTEM[state.model], [last]);
+      completionUsed = countTokens(stream.text);
+      tokens = promptUsed + completionUsed;
+      src = tokenize ? 'tokenizer' : 'estimate';
+    }
+  } catch (e) {
+    if (e?.name !== 'AbortError') errMsg = e?.message || String(e);
+  }
+
+  const ms = Math.max(0, Math.round(performance.now() - t0));
+  stream.end();
+
+  const text = stream.text.trim();
+  const aborted = ac.signal.aborted;
+
+  state.busy = false;
+  state.abort = null;
+  setBusyUI(false);
+
+  if (!text && !errMsg) { holder.remove(); return; }
+
+  const msg = {
+    role: 'assistant',
+    content: text,
+    meta: { ms, tokens, exact: src === 'provider', src, prompt: promptUsed, completion: completionUsed }
+  };
+
+  if (errMsg) {
+    msg.error = true;
+    msg.content = '⚠️ Не удалось получить ответ: ' + errMsg;
+    delete msg.meta;
+  } else if (aborted) {
+    msg.content = text + '\n\n*остановлено*';
+  }
+
+  state.messages.push(msg);
+  saveChat();
+  renderChat();
+  renderTopbar();
+  stickToBottom(true);
+
+  if (!errMsg && tokens > 0) {
+    state.sessionTokens += tokens;
+    renderSession();
+    await charge(applyFactor(tokens));
+  }
+}
+
+function regenerate() {
+  if (state.busy) return toast('Дождитесь окончания ответа');
+  let lastUser = -1;
+  for (let i = state.messages.length - 1; i >= 0; i--) {
+    if (state.messages[i].role === 'user') { lastUser = i; break; }
+  }
+  if (lastUser < 0) return;
+  state.messages = state.messages.slice(0, lastUser + 1);
+  saveChat();
+  renderChat();
+  answer();
+}
+
+/* ================= списание единиц ================= */
+async function charge(units) {
+  try {
+    const { data, error } = await sb.rpc('NASP AI_consume', { p_key: state.key, p_tokens: Math.max(1, Math.round(units)) });
+    if (error || !data) return;
+    if (data.ok) {
+      state.info.tokens_used = data.tokens_used;
+      state.info.tokens_limit = data.tokens_limit;
+      renderMeter();
+    } else if (data.error === 'quota_exceeded') {
+      toast('Расчётные единицы исчерпаны');
+      renderMeter();
+    } else if (data.error === 'expired' || data.error === 'disabled') {
+      toast('Ключ неактивен');
+      logout();
+    }
+  } catch {}
+}
+
+/* ================= тарифы ================= */
+function renderPlans() {
+  $('#plans-grid').innerHTML = PLANS.map(p => `
+    <div class="plan${p.featured ? ' featured' : ''}">
+      <div class="tag">${p.tag}</div>
+      <h3>${p.name}</h3>
+      <div class="price">${p.price}<small>${p.period}</small></div>
+      <ul>${p.perks.map(x => `<li>${x}</li>`).join('')}</ul>
+      <button class="btn ${p.featured ? 'primary' : 'ghost'} full" data-buy="${p.id}">Оформить</button>
+    </div>`).join('');
+
+  document.querySelectorAll('[data-buy]').forEach(b => { b.onclick = () => buy(b.dataset.buy, b); });
+}
+
+async function buy(planId, btn) {
+  const old = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Оформление…';
+
+  const { data, error } = await sb.rpc('NASP AI_buy', { p_plan: planId });
+
+  btn.disabled = false;
+  btn.textContent = old;
+
+  if (error || !data?.ok) {
+    return toast('Не удалось оформить: ' + (data?.error || error?.message || 'ошибка'));
+  }
+
+  const days = planId === 'max' ? '30 дней' : '7 дней';
+  showModal('Ключ готов', `
+    <p style="margin:0 0 14px;color:var(--ink2);font-size:14px">
+      Тариф <b>${esc(planId)}</b> активирован на ${days}. Сохраните ключ — он больше не будет показан.
+    </p>
+    <div class="key-box mono">${esc(data.key)}</div>`,
+    [
+      { label: 'Скопировать', cls: 'ghost', fn: () => copy(data.key) },
+      { label: 'Войти с ключом', cls: 'primary', fn: () => { closeModal(); $('#key-input').value = data.key; doLogin(data.key); } }
+    ]);
+}
+
+/* ================= мобильный сайдбар ================= */
+const sidebar = $('#sidebar'), scrim = $('#scrim');
+function openSidebar() { sidebar.classList.add('open'); scrim.classList.add('on'); }
+function closeSidebar() { sidebar.classList.remove('open'); scrim.classList.remove('on'); }
+$('#menu-btn').onclick = () => (sidebar.classList.contains('open') ? closeSidebar() : openSidebar());
+scrim.onclick = closeSidebar;
+sidebar.addEventListener('click', e => {
+  if (e.target.closest('.side-new') || e.target.closest('.mbtn') || e.target.closest('.dlg-open')) closeSidebar();
+});
+
+/* ================= события ================= */
+$('#login-btn').onclick = () => doLogin($('#key-input').value);
+$('#key-input').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin($('#key-input').value); });
+$('#to-plans').onclick = () => { renderPlans(); show('screen-plans'); };
+$('#plans-back').onclick = () => show(state.key ? 'screen-app' : 'screen-auth');
+$('#logout').onclick = logout;
+$('#send').onclick = send;
+$('#key-mini').onclick = () => { if (state.key) copy(state.key); };
+$('#diag-btn').onclick = openDiag;
+$('#unit-btn').onclick = askFactor;
+$('#new-chat').onclick = newChat;
+
+const ta = $('#input');
+function autoGrow() {
+  ta.style.height = 'auto';
+  ta.style.height = Math.min(ta.scrollHeight, 180) + 'px';
+}
+ta.addEventListener('input', autoGrow);
+ta.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); }
+});
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeSidebar(); closeModal();
+    if (state.busy) stop();
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && state.key) {
+    e.preventDefault(); newChat();
+  }
+});
+
+window.addEventListener('beforeunload', e => {
+  if (state.busy) { e.preventDefault(); e.returnValue = ''; }
+});
+
+/* ================= старт ================= */
+try { localStorage.removeItem('NASP AI_calib'); } catch {}
+
+loadFactor();
+paintCntMode();
+renderFactor();
+loadTokenizer();
+
+const savedKey = localStorage.getItem('NASP AI_key');
+if (savedKey) doLogin(savedKey, true);
+else show('screen-auth');
+</script>
+</body>
+</html>
