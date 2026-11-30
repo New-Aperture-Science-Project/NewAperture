@@ -2,238 +2,545 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>meowwq — нейросеть</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#F0EEE6" />
+<title>meowwq — нейросети</title>
+<script>(function(){try{var t=localStorage.getItem('meowwq_theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#F0EEE6; --panel:#FAF9F5; --card:#FFFFFF;
-  --ink:#1F1E1D; --ink2:#55524C; --muted:#8A867D;
-  --line:#E4E0D4; --line2:#D8D3C4;
-  --accent:#C96442; --accent-hover:#B4553A; --accent-soft:#F5E6DF;
-  --err:#B4432F; --radius:14px;
-  --shadow:0 1px 2px rgba(31,30,29,.06), 0 8px 24px -12px rgba(31,30,29,.14);
+  --bg:#F0EEE6;--panel:#FAF9F5;--card:#fff;--ink:#1F1E1D;--ink2:#55524C;--muted:#8A867D;
+  --line:#E4E0D4;--line2:#D8D3C4;--accent:#C96442;--accent-hover:#B4553A;--accent-soft:#F5E6DF;
+  --accent-ink:#fff;--err:#B4432F;--err-soft:#FBEDE9;--ok:#3E7C5A;--ok-soft:#E7F1EA;
+  --code-bg:#1B1A18;--code-ink:#EDEAE3;--code-line:#33302C;
+  --radius:16px;--shadow:0 1px 2px rgba(31,30,29,.06),0 10px 30px -14px rgba(31,30,29,.22);
+  --glow:0 0 0 3px rgba(201,100,66,.16);
+  color-scheme:light;
+}
+[data-theme="dark"]{
+  --bg:#141312;--panel:#1B1A18;--card:#232220;--ink:#EDEAE3;--ink2:#B6B1A6;--muted:#8C877D;
+  --line:#2C2A27;--line2:#3A3733;--accent:#E08159;--accent-hover:#EC9270;--accent-soft:#3B2A22;
+  --accent-ink:#1B1512;--err:#E57762;--err-soft:#33201C;--ok:#7DBE95;--ok-soft:#1E2C24;
+  --code-bg:#0E0D0C;--code-ink:#E4E0D8;--code-line:#2A2724;
+  --shadow:0 1px 2px rgba(0,0,0,.5),0 14px 40px -18px rgba(0,0,0,.9);
+  --glow:0 0 0 3px rgba(224,129,89,.2);color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+body{
+  background:var(--bg);color:var(--ink);
+  font:15px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;transition:background .3s,color .3s;
+  overscroll-behavior-y:none;
+}
+::selection{background:var(--accent-soft);color:var(--accent)}
+button,select,textarea,input{font-family:inherit}
 .screen{display:none}
-button{font-family:inherit}
+a{color:inherit}
 ::-webkit-scrollbar{width:10px;height:10px}
-::-webkit-scrollbar-thumb{background:#D5D0C2;border-radius:99px;border:3px solid var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--line2);border-radius:99px;border:3px solid var(--bg)}
+::-webkit-scrollbar-track{background:transparent}
+*{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
 
-.brand{display:inline-flex;align-items:center;gap:9px}
-.mark{width:20px;height:20px;color:var(--accent);flex:none}
+/* ---------- элементы ---------- */
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none}
+.mark{width:22px;height:22px;color:var(--accent);flex:none;transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.brand:hover .mark{transform:rotate(90deg) scale(1.06)}
 .wordmark{font-family:"Instrument Serif",Georgia,serif;font-size:26px;letter-spacing:-.02em;line-height:1}
 .serif{font-family:"Instrument Serif",Georgia,serif;font-weight:400;letter-spacing:-.015em}
-
-.btn{font-size:14px;font-weight:500;border-radius:10px;border:1px solid transparent;padding:10px 16px;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:none;color:inherit}
-.btn.primary{background:var(--accent);color:#fff}
-.btn.primary:hover{background:var(--accent-hover)}
+.btn{font-size:14px;font-weight:500;border-radius:11px;border:1px solid transparent;padding:10px 16px;cursor:pointer;
+  transition:background .18s,border-color .18s,color .18s,transform .12s,box-shadow .18s;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;background:none;color:inherit;min-height:42px;white-space:nowrap}
+.btn:active{transform:translateY(1px) scale(.995)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);box-shadow:0 6px 18px -10px var(--accent)}
+.btn.primary:hover{background:var(--accent-hover);box-shadow:0 10px 24px -12px var(--accent)}
 .btn.ghost{border-color:var(--line2);color:var(--ink)}
-.btn.ghost:hover{background:#fff}
-.btn.sm{padding:7px 12px;font-size:13px}
+.btn.ghost:hover{background:var(--card);border-color:var(--accent);color:var(--accent)}
+.btn.sm{padding:7px 12px;font-size:13px;min-height:34px;border-radius:9px}
 .btn.full{width:100%}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.input{width:100%;font:inherit;padding:11px 13px;border-radius:10px;border:1px solid var(--line2);background:#fff;color:var(--ink);outline:none;transition:.15s}
-.input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
-.link{color:var(--accent);text-decoration:none;font-size:13px}
-.link:hover{text-decoration:underline}
-
-/* ---------- вход ---------- */
-#screen-auth.active{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px}
-.auth-wrap{width:100%;max-width:420px;text-align:center}
-.auth-title{font-size:36px;margin:28px 0 10px}
-.auth-sub{color:var(--ink2);margin:0 auto 28px;max-width:340px;font-size:14.5px}
-.auth-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);text-align:left;display:flex;flex-direction:column;gap:12px}
-.field-label{font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
-.error{color:var(--err);font-size:13px}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn .b-ic{display:inline-grid;place-items:center;width:16px;height:16px;font-size:13px;line-height:1}
+.icon-btn{width:38px;height:38px;flex:none;border-radius:11px;border:1px solid var(--line2);background:var(--card);
+  color:var(--ink2);cursor:pointer;display:grid;place-items:center;font-size:15px;transition:.18s;padding:0}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+.icon-btn:active{transform:scale(.94)}
+.input{width:100%;font:inherit;padding:11px 13px;border-radius:11px;border:1px solid var(--line2);
+  background:var(--card);color:var(--ink);outline:none;transition:border-color .18s,box-shadow .18s}
+.input::placeholder{color:var(--muted)}
+.input:focus{border-color:var(--accent);box-shadow:var(--glow)}
+.select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:32px;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-position:calc(100% - 17px) 52%,calc(100% - 12px) 52%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;color:var(--ink)}
+.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:13px}
+.link{color:var(--accent);text-decoration:none;font-size:13px;border-bottom:1px solid transparent;transition:.15s}
+.link:hover{border-bottom-color:var(--accent)}
+.field-label{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.07em;text-transform:uppercase}
+.error{color:var(--err);font-size:13px;background:var(--err-soft);border-radius:9px;padding:9px 11px;line-height:1.45}
+.error[hidden]{display:none}
 .divider{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}
 .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
-.hint{color:var(--muted);font-size:12.5px;margin-top:18px}
+.hint{color:var(--muted);font-size:12.5px}
+.float-theme{position:fixed;top:16px;right:16px;z-index:30}
+.only-mobile{display:none}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.05em;
+  text-transform:uppercase;padding:4px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+
+/* ---------- фон-аврора ---------- */
+.aurora{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.aurora i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;animation:drift 22s ease-in-out infinite alternate}
+.aurora i:nth-child(1){width:520px;height:520px;background:var(--accent);left:-12%;top:-18%;opacity:.22}
+.aurora i:nth-child(2){width:420px;height:420px;background:#8E9F7A;right:-10%;top:8%;opacity:.18;animation-delay:-6s}
+.aurora i:nth-child(3){width:460px;height:460px;background:#C4A15C;left:32%;bottom:-22%;opacity:.16;animation-delay:-12s}
+@keyframes drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(40px,-30px,0) scale(1.12)}}
+
+/* ---------- вход ---------- */
+#screen-auth.active{display:block;min-height:100dvh;position:relative;padding:28px}
+.auth-shell{position:relative;z-index:1;max-width:1120px;margin:0 auto;min-height:calc(100dvh - 56px);
+  display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.auth-hero{animation:rise .6s cubic-bezier(.2,.7,.3,1) both}
+.display{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:clamp(38px,5.4vw,62px);
+  line-height:1.04;letter-spacing:-.025em;margin:26px 0 18px}
+.display em{font-style:italic;color:var(--accent)}
+.hero-sub{color:var(--ink2);font-size:15.5px;max-width:440px;margin:0 0 30px}
+.net-list{display:grid;gap:8px;max-width:470px}
+.net-item{display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--line);
+  border-radius:12px;background:color-mix(in srgb,var(--card) 72%,transparent);
+  animation:rise .55s cubic-bezier(.2,.7,.3,1) both;animation-delay:calc(.12s + var(--i) * .07s)}
+.net-dot{width:9px;height:9px;border-radius:50%;background:var(--m);box-shadow:0 0 0 4px color-mix(in srgb,var(--m) 18%,transparent);flex:none}
+.net-name{font-size:13.5px;font-weight:500}
+.net-desc{font-size:12px;color:var(--muted);margin-left:auto;text-align:right}
+.hero-foot{display:flex;gap:14px;flex-wrap:wrap;margin-top:26px;font-size:12px;color:var(--muted)}
+.hero-foot span{display:inline-flex;align-items:center;gap:6px}
+.hero-foot span::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:.7}
+.auth-panel{animation:rise .6s cubic-bezier(.2,.7,.3,1) .1s both}
+.auth-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;
+  box-shadow:var(--shadow);display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden}
+.auth-card::before{content:"";position:absolute;inset:0 0 auto;height:3px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.6}
+.auth-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:2px}
+.auth-card-head b{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:21px;letter-spacing:-.01em}
+.key-row{display:flex;gap:8px}
+.key-row .input{flex:1;min-width:0}
+.auth-admin{display:block;text-align:center;margin-top:16px}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
 /* ---------- тарифы ---------- */
-#screen-plans.active{display:block;min-height:100vh;padding:28px 24px 72px;overflow:auto}
-.plans-wrap{max-width:1000px;margin:0 auto}
-.plans-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:34px}
-.plans h1{font-size:40px;margin:0 0 8px}
-.plans .sub{color:var(--ink2);margin:0 0 30px}
-.plans-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.plan{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:16px;position:relative;box-shadow:var(--shadow)}
+#screen-plans.active{display:block;min-height:100dvh;padding:26px 20px 72px;position:relative}
+.plans-wrap{max-width:1080px;margin:0 auto;position:relative;z-index:1}
+.plans-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:34px}
+.plans-head .tools{display:flex;gap:8px;align-items:center}
+.plans h1{font-size:clamp(32px,6vw,46px);margin:0 0 8px}
+.plans .sub{color:var(--ink2);margin:0 0 28px;max-width:620px}
+.plans-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:16px}
+.months{justify-content:flex-start;margin:0 0 22px}
+.plan-note{font-size:11.5px;color:var(--accent);background:var(--accent-soft);padding:5px 9px;border-radius:8px;text-align:center}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;
+  flex-direction:column;gap:15px;position:relative;box-shadow:var(--shadow);
+  transition:transform .25s cubic-bezier(.2,.7,.3,1),box-shadow .25s,border-color .25s;
+  animation:rise .5s cubic-bezier(.2,.7,.3,1) both;animation-delay:calc(var(--i) * .08s)}
+.plan:hover{transform:translateY(-4px);box-shadow:0 2px 4px rgba(31,30,29,.06),0 22px 48px -20px rgba(31,30,29,.32)}
 .plan.featured{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset,var(--shadow)}
+.plan.featured::after{content:"";position:absolute;inset:-1px;border-radius:18px;pointer-events:none;
+  background:linear-gradient(140deg,color-mix(in srgb,var(--accent) 22%,transparent),transparent 42%)}
 .plan .tag{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .plan h3{margin:0;font-family:"Instrument Serif",serif;font-size:23px;font-weight:400}
-.plan .price{font-family:"Instrument Serif",serif;font-size:34px;line-height:1}
+.plan .price{font-family:"Instrument Serif",serif;font-size:36px;line-height:1}
 .plan .price small{font-family:Inter,sans-serif;font-size:12.5px;color:var(--muted);margin-left:6px}
 .plan ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:9px;font-size:13.5px;color:var(--ink2);flex:1}
-.plan li{display:flex;gap:9px;align-items:flex-start}
-.plan li::before{content:"✳";color:var(--accent);font-size:11px;line-height:1.7}
-
+.plan li{display:flex;gap:9px;align-items:flex-start;line-height:1.45}
+.plan li::before{content:"✳";color:var(--accent);font-size:11px;line-height:1.75;flex:none}
+.plans .hint{margin-top:22px}
 /* ---------- приложение ---------- */
-#screen-app.active{display:grid;grid-template-columns:272px 1fr;height:100vh;overflow:hidden}
-.sidebar{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:16px;padding:16px;height:100vh;overflow:auto}
-.side-new{border:1px solid var(--line2);border-radius:10px;background:#fff;padding:10px;font-size:13.5px;cursor:pointer;color:var(--ink);text-align:left;display:flex;gap:8px;align-items:center}
-.side-new:hover{border-color:var(--accent);color:var(--accent)}
-.side-label{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:39;opacity:0;pointer-events:none;
+  transition:opacity .25s;backdrop-filter:blur(2px)}
+.scrim.on{opacity:1;pointer-events:auto}
+#screen-app.active{display:grid;grid-template-columns:288px 1fr;height:100dvh;overflow:hidden}
+.sidebar{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;
+  gap:16px;padding:16px;height:100dvh;overflow:auto;min-height:0;position:relative}
+.sidebar>*{flex:none}
+.side-section{flex:none}
+.side-new{border:1px solid var(--line2);border-radius:11px;background:var(--card);padding:11px;font-size:13.5px;
+  cursor:pointer;color:var(--ink);text-align:left;display:flex;gap:8px;align-items:center;min-height:42px;transition:.18s;font-weight:500}
+.side-new:hover{border-color:var(--accent);color:var(--accent);box-shadow:var(--glow)}
+.side-new:active{transform:scale(.99)}
+.side-section{min-height:0}
+.side-label{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.side-label .count{font-variant-numeric:tabular-nums;font-weight:500;text-transform:none;letter-spacing:0;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:1px 7px;font-size:10.5px}
+.dlg-list{display:flex;flex-direction:column;gap:3px;max-height:26vh;overflow:auto;padding-right:2px}
+.dlg{display:flex;align-items:center;gap:4px;border-radius:11px;border:1px solid transparent;transition:.16s}
+.dlg:hover{background:var(--card)}
+.dlg.active{background:var(--card);border-color:var(--line2);box-shadow:0 2px 8px -4px rgba(0,0,0,.16)}
+.dlg-open{flex:1;min-width:0;text-align:left;background:none;border:0;color:inherit;font-size:13px;padding:9px 4px 9px 10px;cursor:pointer;border-radius:11px}
+.dlg-t{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dlg-s{display:block;font-size:10.5px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.dlg-x{background:none;border:0;color:var(--muted);cursor:pointer;font-size:12px;padding:6px 9px;border-radius:8px;opacity:0;transition:.15s}
+.dlg:hover .dlg-x,.dlg:focus-within .dlg-x{opacity:1}
+.dlg-x:hover{color:var(--err);background:var(--err-soft)}
 .models{display:flex;flex-direction:column;gap:4px}
-.mbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 11px;border-radius:10px;border:1px solid transparent;cursor:pointer;text-align:left;width:100%;background:none;color:inherit;transition:.15s}
-.mbtn:hover{background:#fff}
-.mbtn.active{background:#fff;border-color:var(--line2)}
-.mbtn:disabled{opacity:.42;cursor:not-allowed}
-.mbtn .nm{font-size:13.5px;font-weight:500;display:flex;gap:6px;align-items:center}
-.mbtn .ds{font-size:11.5px;color:var(--muted)}
+.mbtn{display:flex;gap:9px;align-items:flex-start;padding:9px 10px;border-radius:11px;border:1px solid transparent;
+  cursor:pointer;text-align:left;width:100%;background:none;color:inherit;transition:.16s;--m:var(--accent)}
+.mbtn:hover:not(:disabled){background:var(--card)}
+.mbtn.active{background:var(--card);border-color:var(--line2)}
+.mbtn.active .m-dot{box-shadow:0 0 0 4px color-mix(in srgb,var(--m) 20%,transparent);animation:pulseDot 2.4s ease-in-out infinite}
+.mbtn:disabled{opacity:.45;cursor:not-allowed}
+.m-dot{width:8px;height:8px;border-radius:50%;background:var(--m);margin-top:6px;flex:none}
+.m-body{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.m-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-desc{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+.m-bar{height:3px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:3px}
+.m-bar i{display:block;height:100%;background:var(--m);border-radius:99px;transition:width .6s cubic-bezier(.2,.7,.3,1)}
+@keyframes pulseDot{0%,100%{box-shadow:0 0 0 4px color-mix(in srgb,var(--m) 18%,transparent)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--m) 8%,transparent)}}
 .meter-bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
-.meter-bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .35s}
-.meter-text{font-size:12px;color:var(--ink2);margin-top:7px;display:flex;justify-content:space-between;gap:8px}
+.meter-bar i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 55%,#C4A15C));
+  transition:width .8s cubic-bezier(.2,.7,.3,1)}
+.meter-text{font-size:12px;color:var(--ink2);margin-top:7px;display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
+.session-row{font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;margin-top:8px;
+  font-variant-numeric:tabular-nums;align-items:center}
+.session-row b{color:var(--ink2);font-weight:500}
+.session-row b.ok{color:var(--accent)}
+.session-row b.warn{color:#C9A227}
+.unit-btn{background:none;border:0;color:var(--accent);cursor:pointer;font:inherit;font-size:11.5px;padding:0;border-bottom:1px dotted var(--accent)}
 .side-foot{margin-top:auto;display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:14px}
-.plan-badge{display:inline-flex;align-self:flex-start;font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:4px 9px;border-radius:99px}
-.key-mini{color:var(--muted);word-break:break-all;font-size:11.5px}
+.plan-badge{display:inline-flex;align-self:flex-start;font-size:11px;font-weight:600;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:4px 9px;border-radius:99px}
+.key-mini{color:var(--muted);word-break:break-all;font-size:11.5px;cursor:pointer;transition:.15s}
+.key-mini:hover{color:var(--accent)}
+.side-link{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink2);text-decoration:none;
+  padding:7px 9px;border-radius:9px;border:1px solid transparent;transition:.16s;background:none;cursor:pointer;text-align:left;width:100%}
+.side-link:hover{background:var(--card);border-color:var(--line2);color:var(--accent)}
+.side-link .dot{width:6px;height:6px;border-radius:50%;background:var(--line2);flex:none}
+.side-link .dot.ok{background:var(--ok);box-shadow:0 0 0 3px var(--ok-soft)}
 
-.main{display:flex;flex-direction:column;height:100vh;min-width:0}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 24px;border-bottom:1px solid var(--line)}
-.topbar-title{font-size:14px;font-weight:500}
-.chip{font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:99px;background:#fff;border:1px solid var(--line2);color:var(--ink2);white-space:nowrap}
-.chip.warn{color:#96631F;border-color:#E6D3AE;background:#FBF3E3}
-.chat{flex:1;overflow:auto;padding:26px 0 10px}
-.msg{max-width:780px;margin:0 auto;padding:0 24px;display:flex;gap:12px}
+.main{display:flex;flex-direction:column;height:100dvh;min-width:0;min-height:0;position:relative}
+.topbar{display:flex;align-items:center;gap:10px;padding:11px 18px;border-bottom:1px solid var(--line);
+  background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);flex:none;position:relative;z-index:2}
+.topbar-title{font-size:14px;font-weight:500;line-height:1.25;min-width:0;overflow:hidden}
+.topbar-title>div:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-title .sub{font-size:11.5px;color:var(--muted);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.topbar-right .select{width:auto;min-width:172px;padding-top:8px;padding-bottom:8px;font-size:13px}
+.genbar{position:absolute;left:0;right:0;bottom:-1px;height:2px;overflow:hidden;opacity:0;transition:opacity .2s}
+.genbar.on{opacity:1}
+.genbar i{position:absolute;inset:0;width:40%;background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  animation:genSlide 1.15s ease-in-out infinite}
+@keyframes genSlide{from{transform:translateX(-100%)}to{transform:translateX(280%)}}
+
+.chat{flex:1;overflow:auto;padding:22px 0 8px;min-height:0;overflow-anchor:none;scroll-behavior:smooth}
+.msg{max-width:820px;margin:0 auto;padding:0 20px;display:flex;gap:12px;animation:msgIn .32s cubic-bezier(.2,.7,.3,1) both}
+@keyframes msgIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .msg.user{justify-content:flex-end}
-.msg.user .bubble{background:#fff;border:1px solid var(--line);border-radius:16px 16px 5px 16px;padding:11px 16px;max-width:82%;white-space:pre-wrap;line-height:1.55;box-shadow:0 1px 1px rgba(31,30,29,.04)}
-.msg.bot{margin-top:20px;align-items:flex-start}
-.avatar{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:12px;flex:none;margin-top:3px}
-.md{line-height:1.68;min-width:0;flex:1}
-.md p{margin:0 0 11px}
-.md pre{background:#1F1E1D;color:#EDEAE3;padding:14px 16px;border-radius:10px;overflow:auto;font-size:12.8px;line-height:1.55}
-.md code{font-family:ui-monospace,Menlo,monospace;font-size:.9em;background:rgba(31,30,29,.07);padding:1px 5px;border-radius:5px}
-.md pre code{background:none;padding:0}
-.md blockquote{border-left:3px solid var(--line2);margin:0 0 11px;padding-left:12px;color:var(--ink2)}
-.dots{display:flex;gap:5px;padding:12px 0}
+.user-col{display:flex;flex-direction:column;align-items:flex-end;gap:5px;max-width:85%;min-width:0}
+.msg.user .bubble{background:var(--card);border:1px solid var(--line);border-radius:16px 16px 5px 16px;
+  padding:11px 16px;white-space:pre-wrap;line-height:1.55;box-shadow:0 1px 1px rgba(0,0,0,.03);
+  word-break:break-word;max-width:100%}
+.msg.user .bubble img{display:block;max-width:280px;width:100%;border-radius:10px;margin-bottom:9px;border:1px solid var(--line)}
+.msg.bot{margin-top:20px;align-items:flex-start;--m:var(--accent)}
+.avatar{width:27px;height:27px;border-radius:50%;background:var(--m,var(--accent));color:#fff;display:grid;
+  place-items:center;font-size:12px;flex:none;margin-top:3px;box-shadow:0 0 0 4px color-mix(in srgb,var(--m,var(--accent)) 16%,transparent)}
+.msg .body{flex:1;min-width:0}
+.md{line-height:1.68;min-width:0;overflow-wrap:anywhere}
+.md p{margin:0 0 11px}.md p:last-child{margin-bottom:0}
+.md h3,.md h4,.md h5,.md h6{font-family:"Instrument Serif",Georgia,serif;font-weight:400;letter-spacing:-.01em;margin:18px 0 8px;line-height:1.25}
+.md h3{font-size:23px}.md h4{font-size:20px}.md h5{font-size:18px}.md h6{font-size:16px}
+.md ul,.md ol{margin:0 0 11px;padding-left:22px}
+.md li{margin-bottom:5px}.md li::marker{color:var(--accent)}
+.md a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--accent-soft)}
+.md a:hover{border-bottom-color:var(--accent)}
+.md hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+.md code{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:.88em;background:var(--accent-soft);padding:1px 5px;border-radius:5px;color:var(--accent)}
+.md blockquote{border-left:3px solid var(--line2);margin:0 0 11px;padding:2px 0 2px 12px;color:var(--ink2)}
+.md img{max-width:100%;border-radius:10px}
+
+/* ---- блоки кода ---- */
+.code-block{margin:0 0 12px;border-radius:12px;overflow:hidden;border:1px solid var(--code-line);
+  background:var(--code-bg);box-shadow:0 2px 14px -8px rgba(0,0,0,.55)}
+.code-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px 6px 12px;
+  background:rgba(255,255,255,.05);border-bottom:1px solid var(--code-line);color:#A8A398;
+  font:11.5px/1 "JetBrains Mono",ui-monospace,monospace}
+.code-lang{text-transform:lowercase;letter-spacing:.04em}
+.code-btns{display:flex;gap:4px;align-items:center}
+.code-btn{background:rgba(255,255,255,.08);border:0;color:#D9D5CB;font-size:11.5px;padding:5px 9px;
+  border-radius:6px;cursor:pointer;transition:.15s;font-family:Inter,sans-serif;line-height:1}
+.code-btn:hover{background:var(--accent);color:#fff}
+.code-btn.on{background:var(--accent);color:#fff}
+.code-block pre{margin:0;background:transparent;padding:14px 16px;overflow:auto;max-width:100%;
+  font:12.9px/1.62 "JetBrains Mono",ui-monospace,Menlo,monospace;color:var(--code-ink)}
+.code-block pre code{background:none;padding:0;color:inherit;font:inherit;white-space:pre}
+.code-block pre.wrap code{white-space:pre-wrap;word-break:break-word}
+.t-k{color:#E7A17E}.t-s{color:#A9C79B}.t-c{color:#7E7A70;font-style:italic}.t-n{color:#D9B36C}
+
+.msg-foot{display:flex;align-items:center;gap:10px;margin-top:7px;flex-wrap:wrap}
+.msg-meta{display:flex;gap:11px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);
+  font-variant-numeric:tabular-nums;line-height:1.4}
+.msg-meta span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.msg-meta .m-i{font-size:10.5px;opacity:.85}
+.msg-meta .exact{color:var(--accent)}
+.msg-meta .calc{color:var(--ink2)}
+.msg-meta .approx{color:var(--muted)}
+.user-meta{justify-content:flex-end;font-size:11px}
+.msg-actions{display:flex;gap:4px;margin-left:auto;opacity:0;transition:opacity .2s}
+.msg.bot:hover .msg-foot .msg-actions,.msg-actions:focus-within{opacity:1}
+.act{font-size:12px;color:var(--muted);background:none;border:0;cursor:pointer;padding:5px 8px;
+  border-radius:8px;display:inline-flex;gap:5px;align-items:center;transition:.15s}
+.act:hover{background:var(--accent-soft);color:var(--accent)}
+.msg.err .md{color:var(--err);background:var(--err-soft);border:1px solid var(--err);border-radius:10px;padding:11px 14px}
+.caret{display:inline-block;width:7px;height:15px;background:var(--accent);border-radius:2px;vertical-align:-2px;margin-left:3px;animation:blink 1s steps(2,start) infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.dots{display:inline-flex;gap:5px;padding:6px 0}
 .dots i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:bounce 1.1s infinite}
 .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
 @keyframes bounce{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
 
-.empty{max-width:620px;margin:7vh auto 0;padding:0 24px;text-align:center}
-.empty-mark{width:52px;height:52px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:21px;margin:0 auto 18px}
-.empty h2{font-family:"Instrument Serif",serif;font-size:31px;font-weight:400;margin:0 0 8px}
-.empty p{color:var(--ink2);font-size:14.5px;margin:0 0 24px}
+.empty{max-width:680px;margin:5vh auto 0;padding:0 20px;text-align:center;animation:msgIn .4s both}
+.empty-mark{position:relative;width:64px;height:64px;margin:0 auto 20px;display:grid;place-items:center}
+.empty-mark .ring{position:absolute;inset:0;border-radius:50%;border:1px solid var(--accent);opacity:.35;animation:ringPulse 3.2s ease-out infinite}
+.empty-mark .ring:nth-child(2){animation-delay:1.6s}
+.empty-mark .core{width:46px;height:46px;border-radius:50%;background:var(--accent-soft);color:var(--accent);
+  display:grid;place-items:center;font-size:20px}
+@keyframes ringPulse{0%{transform:scale(.9);opacity:.5}70%{transform:scale(1.35);opacity:0}100%{opacity:0}}
+.empty h2{font-family:"Instrument Serif",serif;font-size:clamp(26px,6vw,34px);font-weight:400;margin:0 0 8px;letter-spacing:-.02em}
+.empty p{color:var(--ink2);font-size:14.5px;margin:0 0 20px}
+.empty .demo-note{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2);
+  background:var(--card);border:1px dashed var(--line2);border-radius:99px;padding:7px 13px;margin-bottom:20px}
+.empty .demo-note b{color:var(--accent);font-weight:600}
+.empty .demo-note button{background:none;border:0;color:var(--accent);cursor:pointer;font:inherit;text-decoration:underline}
+.switch-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:20px}
+.switch-btn{font-size:12.5px;font-weight:500;padding:8px 13px;border-radius:99px;border:1px solid var(--line2);
+  background:var(--card);color:var(--ink2);cursor:pointer;transition:.16s;display:inline-flex;align-items:center;gap:7px}
+.switch-btn::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--m,var(--accent));opacity:.8}
+.switch-btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+.switch-btn.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);box-shadow:0 6px 16px -10px var(--accent)}
+.switch-btn.on::before{background:var(--accent-ink);opacity:.9}
+.switch-btn:disabled{opacity:.4;cursor:not-allowed}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.chip-btn{background:#fff;border:1px solid var(--line2);border-radius:99px;padding:9px 15px;font-size:13px;cursor:pointer;color:var(--ink2);transition:.15s}
-.chip-btn:hover{border-color:var(--accent);color:var(--accent)}
+.chip-btn{background:var(--card);border:1px solid var(--line2);border-radius:99px;padding:9px 15px;font-size:13px;
+  cursor:pointer;color:var(--ink2);transition:.16s;text-align:left}
+.chip-btn:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px);box-shadow:0 8px 20px -16px rgba(0,0,0,.5)}
 
-.composer-wrap{max-width:780px;width:100%;margin:0 auto;padding:0 24px 16px}
-.composer{display:flex;align-items:flex-end;gap:8px;background:#fff;border:1px solid var(--line2);border-radius:16px;padding:8px 8px 8px 16px;box-shadow:var(--shadow)}
-.composer:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-.composer textarea{flex:1;border:0;outline:none;resize:none;font:15px/1.55 inherit;padding:8px 0;max-height:180px;background:transparent;color:var(--ink)}
-.send-btn{width:34px;height:34px;border-radius:10px;border:0;background:var(--accent);color:#fff;font-size:17px;cursor:pointer;display:grid;place-items:center;flex:none;transition:.15s}
-.send-btn:hover{background:var(--accent-hover)}
-.send-btn:disabled{opacity:.45;cursor:not-allowed}
+.composer-wrap{max-width:820px;width:100%;margin:0 auto;padding:0 20px 14px;flex:none}
+.attach-prev{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px}
+.attach-prev[hidden]{display:none}
+.attach-prev img{width:74px;height:74px;object-fit:cover;border-radius:10px;border:1px solid var(--line2);animation:msgIn .2s both}
+.attach-x{width:26px;height:26px;border-radius:8px;border:1px solid var(--line2);background:var(--card);
+  color:var(--muted);cursor:pointer;font-size:11px;line-height:1}
+.attach-x:hover{color:var(--err);border-color:var(--err)}
+.composer{display:flex;align-items:flex-end;gap:6px;background:var(--card);border:1px solid var(--line2);
+  border-radius:17px;padding:8px 8px 8px 14px;box-shadow:var(--shadow);transition:border-color .2s,box-shadow .2s}
+.composer:focus-within{border-color:var(--accent);box-shadow:var(--glow),var(--shadow)}
+.composer textarea{flex:1;border:0;outline:none;resize:none;font:15px/1.6 inherit;padding:8px 0;
+  max-height:260px;background:transparent;color:var(--ink);tab-size:2}
+.tool-btn{width:34px;height:34px;flex:none;border-radius:9px;border:1px solid transparent;background:none;
+  color:var(--muted);cursor:pointer;font:500 12px/1 "JetBrains Mono",monospace;display:grid;place-items:center;transition:.16s;margin-bottom:1px}
+.tool-btn:hover{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-soft)}
+.tool-btn:disabled{opacity:.35;cursor:not-allowed}
+.send-btn{width:37px;height:37px;border-radius:11px;border:0;background:var(--accent);color:var(--accent-ink);
+  font-size:17px;cursor:pointer;display:grid;place-items:center;flex:none;transition:.16s}
+.send-btn:hover{background:var(--accent-hover);transform:translateY(-1px)}
+.send-btn:active{transform:scale(.92)}
+.send-btn.stop{background:var(--ink2);color:var(--bg);font-size:11px}
+.send-btn.stop:hover{background:var(--ink)}
 .composer-hint{text-align:center;font-size:11.5px;color:var(--muted);margin-top:8px}
+.composer-hint kbd{font:inherit;background:var(--card);border:1px solid var(--line2);border-radius:5px;padding:1px 5px;font-size:11px}
+@media (hover:none){.composer-hint{display:none}.dlg-x{opacity:1}}
+.to-bottom{position:absolute;right:20px;bottom:108px;width:38px;height:38px;border-radius:50%;background:var(--card);
+  border:1px solid var(--line2);color:var(--ink2);box-shadow:var(--shadow);cursor:pointer;display:grid;place-items:center;
+  font-size:15px;opacity:0;pointer-events:none;transform:translateY(8px);transition:.2s;z-index:5}
+.to-bottom.on{opacity:1;pointer-events:auto;transform:none}
+.to-bottom:hover{color:var(--accent);border-color:var(--accent)}
 
-/* ---------- модалка / тост ---------- */
-.modal-bg{position:fixed;inset:0;background:rgba(31,30,29,.35);backdrop-filter:blur(3px);display:grid;place-items:center;padding:20px;z-index:50}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.42);backdrop-filter:blur(3px);display:grid;place-items:center;padding:18px;z-index:50}
 .modal-bg[hidden]{display:none}
-.modal{background:#fff;border-radius:16px;padding:24px;max-width:440px;width:100%;box-shadow:0 24px 60px -20px rgba(0,0,0,.35)}
-.modal h3{font-family:"Instrument Serif",serif;font-weight:400;font-size:24px;margin:0 0 12px}
-.key-box{background:var(--panel);border:1px dashed var(--line2);border-radius:10px;padding:14px;word-break:break-all;font-size:13px;user-select:all}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;max-width:520px;width:100%;
+  box-shadow:var(--shadow);animation:pop .28s cubic-bezier(.2,.9,.3,1.05) both;max-height:86vh;overflow:auto}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+.modal h3{font-family:"Instrument Serif",serif;font-weight:400;font-size:25px;margin:0 0 12px;letter-spacing:-.01em}
+.modal p.lead{font-size:13.5px;color:var(--ink2);margin:0 0 14px;line-height:1.55}
+.modal .field-label{display:block;margin-bottom:5px}
+.modal .mrow{display:grid;gap:10px;margin-bottom:10px}
+.key-box{background:var(--panel);border:1px dashed var(--line2);border-radius:11px;padding:14px;
+  word-break:break-all;font-size:13px;user-select:all}
+.diag-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.diag-row:last-of-type{border-bottom:0}
+.diag-row b{font-variant-numeric:tabular-nums;text-align:right;word-break:break-all}
+.diag-row b.hot{color:var(--accent)}
+.diag-row .input{width:140px;padding:7px 10px;font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.diag-pre{background:var(--panel);border:1px solid var(--line2);border-radius:10px;padding:11px;
+  font:12px/1.5 ui-monospace,Menlo,monospace;overflow:auto;max-height:170px;margin:10px 0 0;white-space:pre-wrap;word-break:break-all}
+.diag-note{font-size:12.5px;color:var(--ink2);background:var(--accent-soft);border-radius:9px;padding:10px 12px;margin-top:12px;line-height:1.5}
 .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
-.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#1F1E1D;color:#fff;padding:11px 18px;border-radius:10px;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:60}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);
+  color:var(--bg);padding:11px 18px;border-radius:11px;font-size:13.5px;opacity:0;pointer-events:none;
+  transition:.25s;z-index:60;max-width:calc(100vw - 32px);text-align:center;box-shadow:0 12px 30px -12px #000}
 .toast.on{opacity:1;transform:translateX(-50%)}
 
-@media (max-width:900px){
-  .plans-grid{grid-template-columns:1fr}
-  #screen-app.active{grid-template-columns:1fr;grid-template-rows:auto 1fr}
-  .sidebar{flex-direction:row;align-items:center;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:10px 12px;gap:10px;overflow-x:auto}
-  .sidebar .side-section,.sidebar .key-mini,.sidebar .side-foot .btn{display:none}
-  .side-foot{margin:0;border:0;padding:0}
+@media (max-height:800px){.auth-shell{align-items:start;padding-top:18px}.display{margin:18px 0 12px}.hero-sub{margin-bottom:18px}}
+@media (max-width:1100px){.auth-shell{grid-template-columns:1fr;max-width:560px;gap:34px;padding-top:34px;align-items:start}
+  .display{font-size:clamp(36px,8vw,52px)}.hero-sub{margin-bottom:22px}}
+@media (max-width:1024px){#screen-app.active{grid-template-columns:258px 1fr}.sidebar{padding:14px}}
+@media (max-width:860px){
+  .only-mobile{display:grid}
+  #screen-app.active{grid-template-columns:1fr}
+  .sidebar{position:fixed;top:0;left:0;bottom:0;width:288px;max-width:86vw;z-index:40;
+    transform:translateX(-105%);transition:transform .28s cubic-bezier(.32,.72,0,1);
+    box-shadow:0 0 50px rgba(0,0,0,.35);padding:16px;height:100dvh}
+  .sidebar.open{transform:none}
+  .topbar{padding:9px 12px;gap:8px}
+  .topbar-right .select{min-width:0;width:132px;font-size:12.5px;padding:7px 26px 7px 10px;background-position:calc(100% - 14px) 52%,calc(100% - 9px) 52%}
+  .chat{padding:14px 0 6px}.msg{padding:0 14px;gap:9px}.user-col{max-width:90%}
+  .composer-wrap{padding:0 12px calc(10px + env(safe-area-inset-bottom))}
+  .composer{padding:6px 6px 6px 12px;border-radius:15px}
+  .composer textarea,.input{font-size:16px}
+  .empty{margin-top:3vh;padding:0 16px}
+  .chip-btn{font-size:12.5px;padding:8px 13px}
+  .plans-head{margin-bottom:22px}
+  #screen-plans.active{padding:20px 14px 60px}
+  #screen-auth.active{padding:16px}
+  .auth-card{padding:18px}
+  .modal{padding:18px}
+  .modal-actions .btn{flex:1}
+  .to-bottom{bottom:100px;right:14px}
+  .msg-actions{opacity:1}
+  .msg-meta{font-size:11px;gap:9px}
+  .dlg-list{max-height:22vh}
+  .code-block pre{font-size:12px;padding:12px}
+}
+@media (max-width:380px){.topbar-right .select{width:106px}.avatar{display:none}.hero-foot{display:none}}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
 }
 </style>
 </head>
 <body>
-
-<!-- ================= ВХОД ================= -->
 <div id="screen-auth" class="screen active">
-  <div class="auth-wrap">
-    <div class="brand">
-      <svg class="mark" viewBox="0 0 24 24" fill="none"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      <span class="wordmark">meowwq</span>
-    </div>
-    <h1 class="serif auth-title">Вход по API-ключу</h1>
-    <p class="auth-sub">Доступ к моделям meowwq move 0.6 и meowwq code 0.34 открывается только по ключу.</p>
-    <div class="auth-card">
-      <label class="field-label" for="key-input">API-ключ</label>
-      <input id="key-input" class="input mono" placeholder="mwq-…" autocomplete="off" spellcheck="false" />
-      <button id="login-btn" class="btn primary full">Войти</button>
-      <div id="auth-error" class="error" hidden></div>
-      <div class="divider"><span>или</span></div>
-      <button id="to-plans" class="btn ghost full">Получить подписку</button>
-    </div>
-    <p class="hint">Ключ выдаёт администратор или он оформляется в разделе подписок.</p>
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+  <button class="icon-btn theme-toggle float-theme" title="Сменить тему" aria-label="Сменить тему">☾</button>
+  <div class="auth-shell">
+    <section class="auth-hero">
+      <div class="brand">
+        <svg class="mark" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span class="wordmark">meowwq</span>
+      </div>
+      <h1 class="serif display">Пять нейросетей.<br><em>Один ключ.</em></h1>
+      <p class="hero-sub">Диалоги, код, картинки и глубокие рассуждения в одном рабочем пространстве. Доступ открывается по API-ключу, история синхронизируется между устройствами.</p>
+      <div class="net-list" id="net-list"></div>
+      <div class="hero-foot"><span>облачная синхронизация</span><span>локальный резерв</span><span>свой провайдер</span></div>
+    </section>
+    <section class="auth-panel">
+      <div class="auth-card">
+        <div class="auth-card-head"><b>Вход по API-ключу</b><span class="pill">beta</span></div>
+        <label class="field-label" for="key-input">API-ключ</label>
+        <div class="key-row">
+          <input id="key-input" class="input mono" placeholder="mwq-…" autocomplete="off" spellcheck="false" />
+          <button id="login-btn" class="btn primary">Войти</button>
+        </div>
+        <div id="auth-error" class="error" hidden></div>
+        <div class="divider"><span>или</span></div>
+        <button id="to-plans" class="btn ghost full">Получить подписку</button>
+        <p class="hint" style="margin:0">Ключ выдаёт администратор или он оформляется в разделе подписок.</p>
+      </div>
+      <a class="link auth-admin" id="auth-admin" href="admin.html">Админ-консоль →</a>
+    </section>
   </div>
 </div>
 
-<!-- ================= ТАРИФЫ ================= -->
 <div id="screen-plans" class="screen">
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="plans-wrap plans">
     <div class="plans-head">
       <div class="brand">
-        <svg class="mark" viewBox="0 0 24 24" fill="none"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg class="mark" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         <span class="wordmark">meowwq</span>
       </div>
-      <button class="btn ghost sm" id="plans-back">← Назад</button>
+      <div class="tools">
+        <button class="icon-btn theme-toggle" title="Сменить тему" aria-label="Сменить тему">☾</button>
+        <button class="btn ghost sm" id="plans-back">← Назад</button>
+      </div>
     </div>
     <h1 class="serif">Подписки</h1>
-    <p class="sub">Все тарифы работают только через API-ключ. Ключ выдаётся сразу после оформления.</p>
+    <p class="sub">Все тарифы работают только через API-ключ. Срок можно выбрать на 1, 2, 3, 6 или 12 месяцев — единицы и дни умножаются.</p>
+    <div class="switch-row months" id="months-row"></div>
     <div class="plans-grid" id="plans-grid"></div>
-    <p class="hint">Демо-оплата: списание средств не производится.</p>
+    <p class="hint">Демо-оплата: списание средств не производится, ключ создаётся в этом браузере и сразу готов к входу.</p>
   </div>
 </div>
 
-<!-- ================= ЧАТ ================= -->
 <div id="screen-app" class="screen">
-  <aside class="sidebar">
+  <div class="scrim" id="scrim"></div>
+
+  <aside class="sidebar" id="sidebar">
     <div class="brand" style="padding:2px 4px 6px">
-      <svg class="mark" viewBox="0 0 24 24" fill="none"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg class="mark" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       <span class="wordmark" style="font-size:22px">meowwq</span>
     </div>
-    <button class="side-new" id="new-chat">＋ Новый диалог</button>
+
+    <button class="side-new" id="new-chat"><span aria-hidden="true">＋</span> Новый диалог</button>
+
     <div class="side-section">
-      <div class="side-label">Модель</div>
+      <div class="side-label">Диалоги <span class="count" id="dlg-count">0</span></div>
+      <div class="dlg-list" id="dlg-list"></div>
+    </div>
+
+    <div class="side-section">
+      <div class="side-label">Нейросети</div>
       <div class="models" id="model-list"></div>
     </div>
+
     <div class="side-section">
       <div class="side-label">Расчётные единицы</div>
       <div class="meter-bar"><i id="meter-fill"></i></div>
       <div class="meter-text"><span id="meter-text">—</span><span id="meter-pct"></span></div>
+      <div class="session-row"><span>За сессию</span><b id="session-tokens">0</b></div>
+      <div class="session-row"><span>Подсчёт</span><b id="cnt-mode">загрузка…</b></div>
+      <div class="session-row"><span>Единицы</span><b><span class="unit-val" id="unit-mode">×1</span> <span class="tiny muted">админ</span></b></div>
+      <div class="session-row"><span>Хранение</span><b id="cloud-mode">локально</b></div>
+      <button class="btn ghost sm full" id="diag-btn" style="margin-top:10px">ⓘ Диагностика токенов</button>
     </div>
+
     <div class="side-foot">
       <div class="plan-badge" id="plan-badge">—</div>
-      <div class="key-mini mono" id="key-mini"></div>
-      <a class="link" id="admin-link" href="admin.html" hidden>Админ-консоль →</a>
+      <div class="key-mini mono" id="key-mini" title="Скопировать ключ"></div>
+      <button class="side-link" id="provider-btn"><span class="dot" id="provider-dot"></span><span id="provider-text">Провайдер ИИ</span></button>
+      <a class="side-link" id="admin-link" href="admin.html" hidden><span class="dot"></span> Админ-консоль</a>
       <button class="btn ghost sm full" id="logout">Выйти</button>
     </div>
   </aside>
 
   <main class="main">
     <header class="topbar">
-      <div class="topbar-title" id="topbar-title">meowwq move 0.6</div>
-      <div class="chip" id="access-chip"></div>
+      <button class="icon-btn only-mobile" id="menu-btn" aria-label="Меню">☰</button>
+      <div class="topbar-title">
+        <div id="topbar-title">Новый диалог</div>
+        <div class="sub" id="topbar-sub">—</div>
+      </div>
+      <div class="topbar-right">
+        <select class="input select" id="model-select" aria-label="Выбор нейросети"></select>
+        <button class="icon-btn theme-toggle" title="Сменить тему" aria-label="Сменить тему">☾</button>
+      </div>
+      <div class="genbar" id="genbar"><i></i></div>
     </header>
+
     <div class="chat" id="chat"></div>
+    <button class="to-bottom" id="to-bottom" aria-label="К последнему сообщению">↓</button>
+
     <div class="composer-wrap">
+      <div class="attach-prev" id="attach-prev" hidden></div>
       <div class="composer">
         <textarea id="input" rows="1" placeholder="Спросите что-нибудь…"></textarea>
-        <button id="send" class="send-btn" title="Отправить (Enter)">↑</button>
+        <button class="tool-btn" id="attach-btn" title="Прикрепить изображение (vision)" aria-label="Прикрепить изображение">▣</button>
+        <button class="tool-btn" id="code-btn" title="Обернуть в блок кода (Ctrl+E)" aria-label="Блок кода">{ }</button>
+        <button id="send" class="send-btn" title="Отправить (Enter)" aria-label="Отправить">↑</button>
       </div>
-      <div class="composer-hint">meowwq может ошибаться. Проверяйте важную информацию.</div>
+      <div class="composer-hint"><kbd>Enter</kbd> — отправить · <kbd>Shift</kbd>+<kbd>Enter</kbd> — строка · <kbd>Tab</kbd> — отступ · <kbd>Ctrl</kbd>+<kbd>K</kbd> — новый диалог</div>
     </div>
+    <input type="file" id="file-input" accept="image/*" hidden>
   </main>
 </div>
 
-<!-- ================= МОДАЛКА / ТОСТ ================= -->
 <div class="modal-bg" id="modal-bg" hidden>
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true">
     <h3 id="modal-title"></h3>
     <div id="modal-body"></div>
     <div class="modal-actions" id="modal-actions"></div>
@@ -249,35 +556,158 @@ const SUPABASE_KEY = 'sb_publishable_RpzuOnNhttPwPTsvn9v4HQ__sWroSJL';
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const nf = new Intl.NumberFormat('ru-RU');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const readJSON = (k, d = null) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const writeJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const rand = n => Math.random().toString(36).slice(2, 2 + n).padEnd(n, '0');
+
+const RPC_FLAGS = 'meowwq_rpc_missing';
+const rpcMissing = e => {
+  const m = String(e?.message || e || '').toLowerCase();
+  return e?.code === 'PGRST202' || m.includes('could not find the function') || m.includes('schema cache') || m.includes('does not exist');
+};
+const rpcKnownMissing = fn => {
+  const o = readJSON(RPC_FLAGS, {}) || {};
+  return Date.now() - (Number(o[fn]) || 0) < 3600e3;
+};
+const markRpcMissing = fn => {
+  const o = readJSON(RPC_FLAGS, {}) || {};
+  o[fn] = Date.now();
+  writeJSON(RPC_FLAGS, o);
+};
+
+const LS_LOCAL_KEYS = 'meowwq_local_keys_v1';
+const LS_PROVIDER = 'meowwq_admin_provider';
+const LS_PROVIDER_LOCAL = 'meowwq_provider_cfg';
+const LS_MODELS_CFG = 'meowwq_models_cfg';
 
 const MODELS = {
-  move: { name: 'meowwq move 0.6', desc: 'бытовые задачи', qKey: 'move_quality', aKey: 'allow_move' },
-  code: { name: 'meowwq code 0.34', desc: 'код и спец. задачи', qKey: 'code_quality', aKey: 'allow_code' }
+  move: {
+    name: 'meowwq move 0.6', desc: 'бытовые задачи и тексты', short: 'move', color: '#C96442',
+    qKey: 'move_quality', aKey: 'allow_move', mKey: 'move_model',
+    sys: 'Ты — meowwq move 0.6, быстрый и дружелюбный ассистент платформы meowwq. Ты специализируешься на бытовых и повседневных задачах: планирование, покупки, поездки, документы, здоровье, обучение простыми словами, рецепты, советы. Отвечай по-русски, ясно и по делу, структурируй ответ, не выдумывай факты. Ты не заменяешь врача, юриста или финансового консультанта — предупреждай, когда вопрос требует специалиста.'
+  },
+  code: {
+    name: 'meowwq code 0.34', desc: 'код, SQL и архитектура', short: 'code', color: '#4C7C9B',
+    qKey: 'code_quality', aKey: 'allow_code', mKey: 'code_model',
+    sys: 'Ты — meowwq code 0.34, инженерный ассистент платформы meowwq. Ты специализируешься на программировании и специальных технических вопросах: написание и рефакторинг кода, отладка, архитектура, SQL, DevOps, алгоритмы, разбор документации. Пиши корректный современный код, объясняй решения, указывай на подводные камни. Код всегда оформляй в блоки ```язык. Отвечай по-русски, код и идентификаторы — на языке оригинала.'
+  },
+  flash: {
+    name: 'meowwq flash 0.05', desc: 'мгновенные короткие ответы', short: 'flash', color: '#B0872F',
+    qKey: 'flash_quality', aKey: 'allow_flash', mKey: 'flash_model',
+    sys: 'Ты — meowwq flash 0.05, самая быстрая модель платформы meowwq. Отвечай максимально коротко: 1–4 предложения или короткий список, без вступлений и повторов вопроса. Годишься для быстрых фактов, переводов, коротких подсказок и черновиков. Если задача большая или требует кода — одной строкой предложи переключиться на meowwq code 0.34. Отвечай по-русски.'
+  },
+  vision: {
+    name: 'meowwq vision 0.1', desc: 'разбор изображений', short: 'vision', color: '#5D8A62',
+    qKey: 'vision_quality', aKey: 'allow_vision', mKey: 'vision_model',
+    sys: 'Ты — meowwq vision 0.1, мультимодальная модель платформы meowwq. Ты умеешь смотреть на изображения и отвечать по ним: описать содержимое, прочитать текст на картинке, разобрать скриншот интерфейса, схему, график или фотографию. Сначала коротко опиши, что видно, затем ответь на вопрос пользователя. Не выдумывай детали, которых не видно. Отвечай по-русски.'
+  },
+  think: {
+    name: 'meowwq think 0.1', desc: 'глубокие рассуждения', short: 'think', color: '#7A5FA8',
+    qKey: 'think_quality', aKey: 'allow_think', mKey: 'think_model',
+    sys: 'Ты — meowwq think 0.1, аналитическая модель платформы meowwq. Ты решаешь сложные задачи, где важен ход рассуждения: сравнение вариантов, разбор причин и последствий, планирование, проверка гипотез, аккуратные выводы. Сначала кратко сформулируй ключевые факторы, затем дай структурированный ответ с выводами и оговорками. Не выдумывай факты и числа. Отвечай по-русски.'
+  }
 };
 
-const SYSTEM = {
-  move: 'Ты — meowwq move 0.6, быстрый и дружелюбный ассистент платформы meowwq. Ты специализируешься на бытовых и повседневных задачах: планирование, покупки, поездки, документы, здоровье, обучение простыми словами, рецепты, советы. Отвечай по-русски, ясно и по делу, структурируй ответ, не выдумывай факты. Ты не заменяешь врача, юриста или финансового консультанта — предупреждай, когда вопрос требует специалиста.',
-  code: 'Ты — meowwq code 0.34, инженерный ассистент платформы meowwq. Ты специализируешься на программировании и специальных технических вопросах: написание и рефакторинг кода, отладка, архитектура, SQL, DevOps, алгоритмы, разбор документации. Пиши корректный современный код, объясняй решения, указывай на подводные камни. Отвечай по-русски, код и идентификаторы — на языке оригинала.'
-};
+try {
+  const cfg = readJSON(LS_MODELS_CFG, null);
+  if (cfg && typeof cfg === 'object') {
+    Object.keys(MODELS).forEach(id => {
+      const c = cfg[id];
+      if (!c) return;
+      if (c.name) MODELS[id].name = String(c.name);
+      if (c.desc) MODELS[id].desc = String(c.desc);
+    });
+  }
+} catch {}
 
 const PLANS = [
-  { id: 'standart', name: 'meowwq standart', price: '0,25 $', period: 'за 7 дней', tag: 'лёгкий старт',
-    perks: ['Урезанный доступ к meowwq move 0.6', 'meowwq code 0.34 — недоступен', '100 000 расчётных единиц', 'Ключ действует 7 дней'] },
-  { id: 'plus', name: 'meowwq plus', price: '0,65 $', period: 'за 7 дней', tag: 'баланс',
-    perks: ['Полный доступ к meowwq move 0.6', 'Сильно урезанный meowwq code 0.34', '250 000 расчётных единиц', 'Ключ действует 7 дней'] },
-  { id: 'max', name: 'meowwq max', price: '1,00 $', period: 'за месяц', tag: 'всё включено', featured: true,
-    perks: ['Полный доступ к meowwq move 0.6', 'Полный доступ к meowwq code 0.34', '1 000 000 расчётных единиц', 'Ключ действует 30 дней'] }
+  {
+    id: 'standart', name: 'meowwq standart', priceUsd: 0.25, days: 30, limit: 50000, tag: 'лёгкий старт',
+    allow: { move: true, code: false, flash: true, vision: false, think: false },
+    q: { move: 5, code: 0, flash: 100, vision: 0, think: 0 },
+    perks: ['flash 0.05 — полный доступ', 'move 0.6 — 5% доступа', 'code, vision и think недоступны', '50 000 единиц в месяц']
+  },
+  {
+    id: 'plus', name: 'meowwq plus', priceUsd: 0.75, days: 30, limit: 110000, tag: 'баланс',
+    allow: { move: true, code: true, flash: true, vision: true, think: false },
+    q: { move: 50, code: 25, flash: 100, vision: 5, think: 0 },
+    perks: ['flash 0.05 — полный доступ', 'move 0.6 — 50% доступа', 'code 0.34 — 25% доступа', 'vision 0.1 — 5% доступа', '110 000 единиц в месяц']
+  },
+  {
+    id: 'max', name: 'meowwq max', priceUsd: 1.25, days: 30, limit: 250000, tag: 'для работы', featured: true,
+    allow: { move: true, code: true, flash: true, vision: true, think: false },
+    q: { move: 100, code: 100, flash: 100, vision: 25, think: 0 },
+    perks: ['flash, code и move — полный доступ', 'vision 0.1 — 25% доступа', 'think 0.1 — недоступен', '250 000 единиц в месяц']
+  },
+  {
+    id: 'ultimate', name: 'meowwq ultimate', priceUsd: 2, days: 30, limit: 500000, tag: 'всё включено',
+    allow: { move: true, code: true, flash: true, vision: true, think: true },
+    q: { move: 100, code: 100, flash: 100, vision: 100, think: 100 },
+    perks: ['Все пять нейросетей по 100%', 'vision 0.1 — с картинками', 'think 0.1 — глубокие рассуждения', '500 000 единиц в месяц']
+  }
 ];
 
-const ERR = { invalid_key: 'Ключ не найден', disabled: 'Ключ отключён', expired: 'Срок действия ключа истёк' };
+const MONTHS = [1, 2, 3, 6, 12];
+function fmtUsd(v) {
+  const s = (Math.round(v * 100) / 100).toString().replace('.', ',');
+  return s + ' $';
+}
+function planPrice(p, months) { return fmtUsd((p.priceUsd || 0) * months); }
+function monthWord(n) {
+  const a = Math.abs(n) % 100, b = a % 10;
+  if (a > 10 && a < 20) return 'мес.';
+  if (b === 1) return 'мес.';
+  if (b >= 2 && b <= 4) return 'мес.';
+  return 'мес.';
+}
 
-const state = { key: null, info: null, model: 'move', messages: [], provider: null, busy: false };
+const ERR = {
+  invalid_key: 'Ключ не найден',
+  disabled: 'Ключ отключён',
+  expired: 'Срок действия ключа истёк',
+  quota_exceeded: 'Расчётные единицы исчерпаны',
+  no_models: 'У ключа нет доступа ни к одной модели'
+};
 
-/* ---------------- утилиты ---------------- */
+const SUGGESTIONS = {
+  move: ['Составь план на неделю, чтобы всё успевать', 'Объясни договор аренды простыми словами', 'Что приготовить из курицы, риса и лука?'],
+  code: ['Напиши SQL-запрос с оконной функцией', 'Отрефактори этот React-компонент', 'Как работает retry с экспоненциальной задержкой?'],
+  flash: ['Переведи «доброе утро» на 5 языков', 'Сколько секунд в сутках?', 'Придумай 5 названий для кофейни'],
+  vision: ['Что не так на этом скриншоте?', 'Прочитай текст с картинки', 'Опиши схему и её ключевые блоки'],
+  think: ['Сравни два варианта ипотеки по шагам', 'Разбери плюсы и минусы удалённой работы', 'Спланируй запуск продукта за 6 недель']
+};
+
+const state = {
+  key: null, info: null, model: 'move', messages: [], provider: null,
+  busy: false, abort: null, sessionTokens: 0,
+  dialogs: [], chatId: null, cloud: false, factor: 1, pendingImage: null, months: 1
+};
+
+/* ================= тема ================= */
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem('meowwq_theme', t); } catch {}
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', t === 'dark' ? '#141312' : '#F0EEE6');
+  updateThemeBtns();
+}
+function updateThemeBtns() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  $$('.theme-toggle').forEach(b => { b.textContent = dark ? '☀' : '☾'; });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.theme-toggle');
+  if (!b) return;
+  setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+});
+updateThemeBtns();
+
+/* ================= утилиты ================= */
 function show(id) {
-  document.querySelectorAll('.screen').forEach(el => el.classList.toggle('active', el.id === id));
+  $$('.screen').forEach(el => el.classList.toggle('active', el.id === id));
   window.scrollTo(0, 0);
 }
 function toast(msg) {
@@ -285,29 +715,431 @@ function toast(msg) {
   clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2600);
 }
 function copy(text) {
-  navigator.clipboard?.writeText(text).then(() => toast('Скопировано'), () => toast('Не удалось скопировать'));
+  const done = () => toast('Скопировано');
+  const fail = () => toast('Не удалось скопировать');
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, fail);
+  else {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch { fail(); }
+    ta.remove();
+  }
 }
 function esc(s) {
-  return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  return String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 }
-function md(src) {
-  let s = esc(src), blocks = [];
-  s = s.replace(/```[a-zA-Z0-9]*\n?([\s\S]*?)```/g, (_, code) => {
-    blocks.push('<pre><code>' + code.replace(/\n+$/, '') + '</code></pre>');
-    return '\u0000' + (blocks.length - 1) + '\u0000';
-  });
-  s = s.replace(/`([^`]+)`/g, '<code>$1</code>')
-       .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-       .replace(/(^|\n)&gt;\s?/g, '$1')
-       .replace(/(^|\n)[-*]\s+/g, '$1• ');
-  s = s.split(/\n{2,}/).map(p => '<p>' + p.replace(/\n/g, '<br>') + '</p>').join('');
-  blocks.forEach((b, i) => { s = s.replace('\u0000' + i + '\u0000', b); });
-  return s;
+function fmtMs(ms) {
+  if (ms < 1000) return nf.format(ms) + ' мс';
+  const s = ms / 1000;
+  return (s < 10 ? s.toFixed(1) : Math.round(s).toString()).replace('.', ',') + ' с';
 }
-const estimateTokens = s => Math.max(1, Math.ceil(s.length / 4));
-const currentModel = () => (MODELS[state.model][MODELS[state.model].aKey] ? state.model : (state.info?.allow_move ? 'move' : 'code'));
+function fmtTok(n) { return nf.format(Math.max(0, Math.round(n))); }
 
-/* ---------------- модалка ---------------- */
+/* ================= ключи и доступ ================= */
+function planBase(plan) { return PLANS.find(p => p.id === plan) || PLANS[0]; }
+
+function normalizeKey(raw, key, source = 'server') {
+  const k = raw || {};
+  const plan = String(k.plan || k.plan_id || 'standart');
+  const base = planBase(plan);
+  const allow = {}, q = {};
+  Object.keys(MODELS).forEach(id => {
+    const a = k[MODELS[id].aKey];
+    const an = k.allow?.[id];
+    const def = source === 'server' ? false : !!base.allow[id];
+    allow[id] = (a !== undefined && a !== null) ? !!a : (an !== undefined && an !== null ? !!an : def);
+    const qv = k[MODELS[id].qKey];
+    const qn = k.q?.[id];
+    const val = (qv !== undefined && qv !== null) ? Number(qv) : (qn !== undefined && qn !== null ? Number(qn) : (source === 'server' ? 0 : base.q[id]));
+    q[id] = Math.max(0, Math.min(100, Number.isFinite(val) ? val : 0));
+  });
+  return {
+    key,
+    plan,
+    label: k.label || '',
+    tokens_used: Number(k.tokens_used ?? k.used) || 0,
+    tokens_limit: Number(k.tokens_limit ?? k.limit) || base.limit,
+    unlimited: !!k.unlimited,
+    is_admin: !!(k.is_admin ?? k.admin),
+    expires_at: k.expires_at || null,
+    allow, q, source
+  };
+}
+
+function localKeyRecord(key) {
+  const list = readJSON(LS_LOCAL_KEYS, []) || [];
+  const rec = list.find(x => x && x.key === key);
+  if (!rec) return null;
+  if (rec.disabled) return { error: 'disabled' };
+  if (rec.expires_at && new Date(rec.expires_at) < new Date()) return { error: 'expired' };
+  return rec;
+}
+
+function makeLocalKey(planId, months = 1) {
+  const p = planBase(planId);
+  const m = Math.max(1, Math.min(24, Math.round(months) || 1));
+  const rec = {
+    key: 'mwq-' + rand(8) + '-' + rand(6),
+    plan: p.id,
+    label: 'покупка · ' + m + ' мес.',
+    months: m,
+    price: Math.round(p.priceUsd * m * 100) / 100,
+    tokens_limit: p.limit * m,
+    tokens_used: 0,
+    expires_at: new Date(Date.now() + p.days * m * 864e5).toISOString(),
+    allow: { ...p.allow },
+    q: { ...p.q },
+    local: true,
+    created_at: new Date().toISOString()
+  };
+  const list = readJSON(LS_LOCAL_KEYS, []) || [];
+  list.push(rec);
+  writeJSON(LS_LOCAL_KEYS, list.slice(-200));
+  return rec;
+}
+
+const isAllowed = id => !!(state.info && state.info.allow && state.info.allow[id]);
+const quality = id => (state.info && state.info.q && Number(state.info.q[id])) || 0;
+
+/* ================= провайдер ================= */
+function providerDefaults() {
+  return {
+    api_base: '', api_key: '', enabled: true,
+    move_model: 'gpt-4o-mini', code_model: 'gpt-4o', flash_model: 'gpt-4o-mini',
+    vision_model: 'gpt-4o', think_model: 'gpt-4o'
+  };
+}
+function hasProvider() {
+  return !!(state.provider && state.provider.api_base && state.provider.api_key && state.provider.enabled !== false);
+}
+async function resolveProvider() {
+  if (!rpcKnownMissing('meowwq_provider')) {
+    try {
+      const { data, error } = await sb.rpc('meowwq_provider', { p_key: state.key });
+      if (error) { if (rpcMissing(error)) markRpcMissing('meowwq_provider'); }
+      else {
+        const p = data?.provider || data?.data || data;
+        if (p && p.api_base && p.api_key) return { ...p, source: 'server' };
+      }
+    } catch {}
+  }
+  const cfg = readJSON(LS_PROVIDER_LOCAL) || readJSON(LS_PROVIDER);
+  if (cfg && cfg.api_base && cfg.api_key && cfg.enabled !== false) return cfg;
+  return null;
+}
+function renderProviderStatus() {
+  const dot = $('#provider-dot'), txt = $('#provider-text');
+  if (!dot || !txt) return;
+  const on = hasProvider();
+  dot.classList.toggle('ok', on);
+  txt.textContent = on ? 'Провайдер подключён' : 'Подключить провайдера';
+}
+function providerModal() {
+  const p = { ...providerDefaults(), ...(state.provider || readJSON(LS_PROVIDER_LOCAL) || readJSON(LS_PROVIDER) || {}) };
+  showModal('Подключить нейросети', `
+    <p class="lead">Любой OpenAI-совместимый endpoint: базовый URL оканчивается на <code>/v1</code>. Настройки сохраняются в этом браузере и доступны админке.</p>
+    <div class="mrow">
+      <label class="field-label" for="pv-base">API base</label>
+      <input id="pv-base" class="input mono" placeholder="https://api.openai.com/v1" value="${esc(p.api_base || '')}">
+      <label class="field-label" for="pv-key">API key</label>
+      <input id="pv-key" class="input mono" type="password" placeholder="sk-…" value="${esc(p.api_key || '')}" autocomplete="off">
+    </div>
+    <div class="mrow" style="margin-top:14px">
+      <div class="field-label">Имя модели на провайдере</div>
+      ${Object.keys(MODELS).map(id => `<label class="diag-row"><span>${esc(MODELS[id].name)}</span>
+        <input class="input mono" id="pv-${id}" value="${esc(p[MODELS[id].mKey] || '')}" placeholder="${esc(providerDefaults()[MODELS[id].mKey])}"></label>`).join('')}
+    </div>
+    <div class="diag-note">Ключ хранится только локально. Если провайдер не задан, приложение работает в демо-режиме и показывает заготовленный ответ.</div>`,
+    [
+      { label: 'Отмена', cls: 'ghost', fn: closeModal },
+      {
+        label: 'Сохранить', cls: 'primary', fn: () => {
+          const cfg = { ...providerDefaults(), enabled: true };
+          cfg.api_base = $('#pv-base').value.trim().replace(/\/+$/, '');
+          cfg.api_key = $('#pv-key').value.trim();
+          Object.keys(MODELS).forEach(id => { cfg[MODELS[id].mKey] = $('#pv-'+id).value.trim() || providerDefaults()[MODELS[id].mKey]; });
+          writeJSON(LS_PROVIDER_LOCAL, cfg);
+          writeJSON(LS_PROVIDER, cfg);
+          state.provider = (cfg.api_base && cfg.api_key) ? cfg : null;
+          renderProviderStatus();
+          closeModal();
+          toast(hasProvider() ? 'Провайдер подключён' : 'Настройки сохранены');
+          renderChat();
+        }
+      }
+    ]);
+  $('#pv-base')?.focus();
+}
+
+/* ================= диалоги ================= */
+const LS_CHATS = 'meowwq_chats_v2';
+function uid() { return 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function titleOf(msgs) {
+  const u = msgs.find(m => m.role === 'user');
+  const t = (u?.content || 'Новый диалог').replace(/\s+/g, ' ').trim();
+  return t.length > 44 ? t.slice(0, 44) + '…' : (t || 'Новый диалог');
+}
+function lsChats() {
+  const a = readJSON(LS_CHATS, []);
+  return Array.isArray(a) ? a : [];
+}
+function lsSet(list) { writeJSON(LS_CHATS, list.slice(0, 80)); }
+function lsLoad(id) {
+  const a = readJSON('meowwq_msgs_' + id, []);
+  return Array.isArray(a) ? a : [];
+}
+function lsSave(id, msgs) {
+  const slice = msgs.slice(-80);
+  try { localStorage.setItem('meowwq_msgs_' + id, JSON.stringify(slice)); }
+  catch {
+    const slim = slice.map(m => m.image ? { ...m, image: null } : m);
+    try { localStorage.setItem('meowwq_msgs_' + id, JSON.stringify(slim)); } catch {}
+  }
+}
+
+async function cloudList() {
+  if (rpcKnownMissing('meowwq_chats')) return null;
+  try {
+    const { data, error } = await sb.rpc('meowwq_chats', { p_key: state.key });
+    if (error) { if (rpcMissing(error)) markRpcMissing('meowwq_chats'); return null; }
+    if (!Array.isArray(data)) return null;
+    return data.map(d => ({ id: String(d.id), title: d.title || 'Диалог', model: d.model || 'move', updated_at: d.updated_at, count: Number(d.count) || 0 }));
+  } catch { return null; }
+}
+async function cloudGet(id) {
+  try {
+    const { data, error } = await sb.rpc('meowwq_chat_get', { p_key: state.key, p_id: id });
+    if (error || !data?.ok) return null;
+    return Array.isArray(data.messages) ? data.messages : [];
+  } catch { return null; }
+}
+async function cloudSave(id, title, model, msgs) {
+  try {
+    const { data, error } = await sb.rpc('meowwq_chat_save', { p_key: state.key, p_id: id, p_title: title, p_model: model, p_messages: msgs.slice(-80) });
+    return !error && !!data?.ok;
+  } catch { return false; }
+}
+async function cloudDelete(id) {
+  try {
+    const { data, error } = await sb.rpc('meowwq_chat_delete', { p_key: state.key, p_id: id });
+    return !error && !!data?.ok;
+  } catch { return false; }
+}
+
+async function refreshDialogs() {
+  const list = await cloudList();
+  if (list) {
+    state.cloud = true;
+    state.dialogs = list;
+    renderDialogs(); renderFactor();
+  } else {
+    state.cloud = false;
+    state.dialogs = lsChats();
+    renderDialogs(); renderFactor();
+  }
+}
+
+function renderDialogs() {
+  const box = $('#dlg-list');
+  if (!box) return;
+  const cnt = $('#dlg-count');
+  if (cnt) cnt.textContent = state.dialogs.length;
+  box.innerHTML = '';
+  if (!state.dialogs.length) {
+    box.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:6px 10px">Пока пусто</div>';
+    return;
+  }
+  const seen = new Set();
+  state.dialogs.forEach(d => {
+    if (seen.has(d.id)) return;
+    seen.add(d.id);
+    const row = document.createElement('div');
+    row.className = 'dlg' + (d.id === state.chatId ? ' active' : '');
+    row.dataset.id = d.id;
+    const mname = MODELS[d.model] ? MODELS[d.model].short : (d.model || '');
+    row.innerHTML =
+      `<button class="dlg-open" type="button">
+         <span class="dlg-t">${esc(d.title || 'Диалог')}</span>
+         <span class="dlg-s">${esc(mname)}${d.count ? ' · ' + d.count + ' сообщ.' : ''}</span>
+       </button>
+       <button class="dlg-x" type="button" title="Удалить диалог" aria-label="Удалить диалог">✕</button>`;
+    box.appendChild(row);
+  });
+}
+
+function closeSidebar() { $('#sidebar')?.classList.remove('open'); $('#scrim')?.classList.remove('on'); }
+
+async function openChat(id) {
+  if (state.busy) return toast('Дождитесь окончания ответа');
+  let msgs = state.cloud ? await cloudGet(id) : null;
+  if (!msgs) msgs = lsLoad(id);
+  const meta = state.dialogs.find(d => d.id === id);
+  if (meta?.model && MODELS[meta.model] && isAllowed(meta.model)) {
+    state.model = meta.model;
+    try { localStorage.setItem('meowwq_model', meta.model); } catch {}
+  }
+  state.chatId = id;
+  state.messages = Array.isArray(msgs) ? msgs : [];
+  renderModels(); renderModelSelect(); renderTopbar(); renderChat(); renderDialogs();
+  closeSidebar();
+}
+
+function newChat() {
+  if (state.busy) return toast('Дождитесь окончания ответа');
+  state.chatId = null;
+  state.messages = [];
+  state.pendingImage = null;
+  renderAttach();
+  renderChat(); renderTopbar(); renderDialogs();
+  setTimeout(() => $('#input')?.focus(), 40);
+  closeSidebar();
+}
+
+function removeChat(id) {
+  const d = state.dialogs.find(x => x.id === id);
+  const where = state.cloud ? 'из облака и с этого устройства' : 'с этого устройства';
+  showModal('Удалить диалог', `<p class="lead">«${esc(d?.title || 'Диалог')}» будет удалён ${where}. Отменить нельзя.</p>`, [
+    { label: 'Отмена', cls: 'ghost', fn: closeModal },
+    {
+      label: 'Удалить', cls: 'primary', fn: async () => {
+        closeModal();
+        if (state.cloud) await cloudDelete(id);
+        state.dialogs = state.dialogs.filter(x => x.id !== id);
+        lsSet(state.dialogs);
+        try { localStorage.removeItem('meowwq_msgs_' + id); } catch {}
+        if (state.chatId === id) { state.chatId = null; state.messages = []; renderChat(); renderTopbar(); }
+        renderDialogs();
+        toast('Диалог удалён');
+      }
+    }
+  ]);
+}
+
+let saveTimer = null;
+function saveChat() {
+  if (!state.messages.length) return;
+  if (!state.chatId) state.chatId = uid();
+  const id = state.chatId;
+  const title = titleOf(state.messages);
+  const msgs = state.messages.slice(-80);
+
+  lsSave(id, msgs);
+  const entry = { id, title, model: state.model, updated_at: new Date().toISOString(), count: state.messages.length };
+  state.dialogs = [entry, ...state.dialogs.filter(d => d.id !== id)];
+  lsSet(state.dialogs);
+  renderDialogs();
+  renderTopbar();
+
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    if (!state.cloud) return;
+    const ok = await cloudSave(id, title, state.model, msgs);
+    if (!ok) { state.cloud = false; renderFactor(); toast('Облако недоступно — сохранено локально'); }
+  }, 700);
+}
+/* ================= подсветка кода ================= */
+const KWS = {
+  default: 'const let var function return if else for while do class new await async import export from default try catch throw finally typeof instanceof of in this super extends static get set yield break continue switch case delete void null true false undefined NaN interface type enum public private protected readonly struct impl fn def end then begin select from where join left right inner outer on group by order having limit offset insert into values update set delete create table alter drop index primary key foreign references not null as and or is distinct union all when with returning print lambda echo elif except raise pass None True False self',
+  sql: 'select from where join left right inner outer full on group by order having limit offset insert into values update set delete create table alter drop index view primary key foreign references not null default as and or not in like ilike between is distinct union all case when then else end begin commit rollback with returning exists cascade constraint unique check',
+  py: 'def class return if elif else for while in not and or is None True False import from as try except finally raise with lambda yield global nonlocal assert del pass break continue async await print self',
+  sh: 'if then else elif fi for while do done case esac function return export local echo cd sudo apt npm node git docker curl exit set unset source alias',
+  css: 'color background border margin padding display flex grid position top left right bottom width height font transition transform opacity overflow z-index align justify gap',
+  html: 'div span a p ul ol li h1 h2 h3 h4 h5 h6 table tr td th form input button select option script style link meta html body head title section article header footer nav img svg path'
+};
+const HASH_LANGS = new Set(['py', 'python', 'sh', 'bash', 'shell', 'zsh', 'yaml', 'yml', 'rb', 'ruby', 'toml', 'ini', 'conf', 'dockerfile', 'makefile', 'r', 'perl']);
+const DASH_LANGS = new Set(['sql', 'lua', 'hs', 'haskell']);
+const EXT = { js: 'js', javascript: 'js', ts: 'ts', typescript: 'ts', jsx: 'jsx', tsx: 'tsx', json: 'json', html: 'html', css: 'css', scss: 'scss', py: 'py', python: 'py', sql: 'sql', sh: 'sh', bash: 'sh', yaml: 'yml', yml: 'yml', md: 'md', php: 'php', go: 'go', rust: 'rs', rs: 'rs', java: 'java', kotlin: 'kt', swift: 'swift', c: 'c', cpp: 'cpp', csharp: 'cs', cs: 'cs' };
+
+function hl(code, lang) {
+  const l = String(lang || '').toLowerCase().replace(/^language-/, '');
+  const kw = KWS[l] || KWS.default;
+  let com = String.raw`\/\*[\s\S]*?\*\/|\/\/[^\n]*|<!--[\s\S]*?-->`;
+  if (HASH_LANGS.has(l)) com += String.raw`|#[^\n]*`;
+  if (DASH_LANGS.has(l)) com += String.raw`|--[^\n]*`;
+  const str = String.raw`'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|\x60(?:\\.|[^\x60\\])*\x60`;
+  let re;
+  try {
+    re = new RegExp(`(?<com>${com})|(?<str>${str})|(?<kw>\\b(?:${kw})\\b)|(?<num>\\b\\d+(?:\\.\\d+)?\\b)`, 'g');
+  } catch { return esc(code); }
+
+  let out = '', last = 0, m;
+  while ((m = re.exec(code))) {
+    out += esc(code.slice(last, m.index));
+    const g = m.groups || {};
+    const cls = g.com ? 'c' : g.str ? 's' : g.kw ? 'k' : 'n';
+    out += `<span class="t-${cls}">${esc(m[0])}</span>`;
+    last = m.index + m[0].length;
+    if (!m[0].length) re.lastIndex++;
+  }
+  out += esc(code.slice(last));
+  return out;
+}
+
+function codeHTML(b) {
+  const lang = String(b.lang || '').toLowerCase();
+  const label = lang || 'text';
+  return `<div class="code-block" data-lang="${esc(label)}">
+    <div class="code-head">
+      <span class="code-lang">${esc(label)}</span>
+      <span class="code-btns">
+        <button class="code-btn" data-code-act="wrap" title="Переносить длинные строки">↵</button>
+        <button class="code-btn" data-code-act="insert" title="Вставить в поле ввода">↧</button>
+        <button class="code-btn" data-code-act="download" title="Скачать файл">⤓</button>
+        <button class="code-btn" data-code-act="copy">Копировать</button>
+      </span>
+    </div>
+    <pre><code>${hl(b.code, lang)}</code></pre>
+  </div>`;
+}
+
+/* ================= markdown ================= */
+function md(src) {
+  let s = String(src ?? '').replace(/\r/g, '');
+  const blocks = [];
+  s = s.replace(/```([a-zA-Z0-9+#_-]*)\n?([\s\S]*?)(?:```|$)/g, (_, lang, code) => {
+    blocks.push({ lang: lang || '', code: code.replace(/\n+$/, '') });
+    return '\u0000B' + (blocks.length - 1) + '\u0000';
+  });
+  s = esc(s);
+  s = s.replace(/`([^`\n]+)`/g, '<code>$1</code>')
+       .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+       .replace(/(^|[\s(])\*([^*\n]+)\*/g, '$1<em>$2</em>')
+       .replace(/\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+       .replace(/(^|[\s>])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>')
+       .replace(/^\s*(?:---|\*\*\*)\s*$/gm, '\u0000HR\u0000');
+
+  const out = [];
+  let list = null;
+  const flush = () => {
+    if (list) { out.push(`<${list.t}>` + list.items.map(i => `<li>${i}</li>`).join('') + `</${list.t}>`); list = null; }
+  };
+  for (const raw of s.split('\n')) {
+    const line = raw.trimEnd();
+    if (line === '\u0000HR\u0000') { flush(); out.push('<hr>'); continue; }
+    if (/\u0000B\d+\u0000/.test(line)) {
+      flush();
+      const rest = line.replace(/\u0000B\d+\u0000/g, '').trim();
+      if (rest) out.push(`<p>${rest}</p>`);
+      line.replace(/\u0000B(\d+)\u0000/g, (_, i) => { out.push(codeHTML(blocks[+i])); return ''; });
+      continue;
+    }
+    if (!line.trim()) { flush(); continue; }
+    const h = line.match(/^(#{1,4})\s+(.*)$/);
+    if (h) { flush(); const lvl = Math.min(6, h[1].length + 2); out.push(`<h${lvl}>${h[2]}</h${lvl}>`); continue; }
+    if (/^&gt;\s?/.test(line)) { flush(); out.push(`<blockquote>${line.replace(/^&gt;\s?/, '')}</blockquote>`); continue; }
+    const ul = line.match(/^\s*[-*•]\s+(.*)$/);
+    if (ul) { if (!list || list.t !== 'ul') { flush(); list = { t: 'ul', items: [] }; } list.items.push(ul[1]); continue; }
+    const ol = line.match(/^\s*\d+[.)]\s+(.*)$/);
+    if (ol) { if (!list || list.t !== 'ol') { flush(); list = { t: 'ol', items: [] }; } list.items.push(ol[1]); continue; }
+    flush();
+    out.push(`<p>${line}</p>`);
+  }
+  flush();
+  return out.join('');
+}
+
+/* ================= модалка ================= */
 function showModal(title, html, actions = []) {
   $('#modal-title').textContent = title;
   $('#modal-body').innerHTML = html;
@@ -324,10 +1156,871 @@ function showModal(title, html, actions = []) {
 function closeModal() { $('#modal-bg').hidden = true; }
 $('#modal-bg').addEventListener('click', e => { if (e.target.id === 'modal-bg') closeModal(); });
 
-/* ---------------- авторизация ---------------- */
+/* ================= токенизатор ================= */
+let tokenize = null;
+let tokName = '';
+
+function heuristicTokens(s) {
+  let cyr = 0, lat = 0, oth = 0;
+  for (const ch of s) {
+    const c = ch.codePointAt(0);
+    if (c >= 0x0400 && c <= 0x052F) cyr++;
+    else if ((c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122)) lat++;
+    else oth++;
+  }
+  return cyr / 1.6 + lat / 3.5 + oth / 2.8;
+}
+function countTokens(str) {
+  if (!str) return 0;
+  const s = String(str);
+  if (tokenize) return Math.max(1, tokenize(s));
+  return Math.max(1, Math.round(heuristicTokens(s)));
+}
+function paintCntMode() {
+  const el = $('#cnt-mode');
+  if (!el) return;
+  if (tokName) { el.textContent = tokName; el.classList.add('ok'); el.classList.remove('warn'); }
+  else { el.textContent = 'оценка'; el.classList.remove('ok'); el.classList.add('warn'); }
+}
+async function loadTokenizer() {
+  const urls = ['https://cdn.jsdelivr.net/npm/gpt-tokenizer@2/+esm', 'https://unpkg.com/gpt-tokenizer@2/+esm'];
+  for (const u of urls) {
+    try {
+      const m = await import(u);
+      const cand = m.encodeO200kBase || m.encodeCl100kBase || m.encode ||
+        (typeof m.default === 'function' ? m.default : null) ||
+        (typeof m.default?.encode === 'function' ? m.default.encode : null);
+      if (typeof cand !== 'function') continue;
+      tokenize = s => { try { return cand(s).length; } catch { return Math.round(heuristicTokens(s)); } };
+      tokName = 'токенизатор';
+      paintCntMode();
+      return;
+    } catch {}
+  }
+  tokName = '';
+  paintCntMode();
+}
+const MSG_OVERHEAD = 4;
+function promptTokens(system, history) {
+  let n = countTokens(system) + 3;
+  for (const m of history) n += countTokens(typeof m.content === 'string' ? m.content : m.content?.map?.(x => x.text || '').join(' ') || '') + MSG_OVERHEAD;
+  return n;
+}
+
+/* ================= единицы отображения ================= */
+const UNIT_KEY = 'meowwq_unit_factor';
+function loadFactor() {
+  const f = parseFloat(localStorage.getItem(UNIT_KEY));
+  if (Number.isFinite(f) && f > 0) state.factor = f;
+}
+function applyFactor(n) { return Math.max(0, Math.round((n || 0) * (state.factor || 1))); }
+function fmtFactor() { return '×' + (Math.round((state.factor || 1) * 100) / 100).toString().replace('.', ','); }
+function renderFactor() {
+  const b = $('#unit-mode'); if (b) b.textContent = fmtFactor();
+  const c = $('#cloud-mode'); if (c) c.textContent = state.cloud ? 'облако' : 'локально';
+  renderProviderStatus();
+}
+async function resolveFactor() {
+  if (!rpcKnownMissing('meowwq_config')) {
+    try {
+      const { data, error } = await sb.rpc('meowwq_config', {});
+      if (error) { if (rpcMissing(error)) markRpcMissing('meowwq_config'); }
+      else {
+        const v = Number(data?.unit_factor ?? data?.data?.unit_factor ?? data?.factor);
+        if (Number.isFinite(v) && v > 0) return Math.min(100, Math.max(0.01, v));
+      }
+    } catch {}
+  }
+  const cfg = readJSON(LS_PROVIDER_LOCAL) || readJSON(LS_PROVIDER);
+  const cf = Number(cfg?.factor);
+  if (Number.isFinite(cf) && cf > 0) return Math.min(100, Math.max(0.01, cf));
+  const lf = parseFloat(localStorage.getItem(UNIT_KEY));
+  if (Number.isFinite(lf) && lf > 0) return Math.min(100, Math.max(0.01, lf));
+  return 1;
+}
+window.addEventListener('storage', e => {
+  if (e.key !== UNIT_KEY && e.key !== LS_PROVIDER_LOCAL && e.key !== LS_PROVIDER) return;
+  const cfg = readJSON(LS_PROVIDER_LOCAL) || readJSON(LS_PROVIDER);
+  const v = Number(cfg?.factor) || parseFloat(localStorage.getItem(UNIT_KEY)) || 1;
+  state.factor = Math.min(100, Math.max(0.01, v));
+  renderFactor(); renderMeter(); renderSession(); renderChat();
+  toast('Коэффициент единиц обновлён: ' + fmtFactor());
+});
+function renderSession() {
+  const el = $('#session-tokens');
+  if (el) el.textContent = fmtTok(state.sessionTokens);
+}
+
+/* ================= сайдбар и шапка ================= */
+function renderSidebar() {
+  const i = state.info;
+  if (!i) return;
+  $('#plan-badge').textContent = 'meowwq ' + i.plan + (i.unlimited ? ' · ∞' : '');
+  $('#key-mini').textContent = state.key;
+  $('#admin-link').hidden = !i.is_admin;
+}
+
+function renderModels() {
+  const list = $('#model-list');
+  if (!list) return;
+  list.innerHTML = '';
+  Object.entries(MODELS).forEach(([id, m]) => {
+    const avail = isAllowed(id);
+    const q = quality(id);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'mbtn' + (state.model === id ? ' active' : '');
+    b.dataset.model = id;
+    b.disabled = !avail;
+    b.style.setProperty('--m', m.color);
+    b.innerHTML = `<span class="m-dot"></span>
+      <span class="m-body">
+        <span class="m-name">${esc(m.name)}${avail ? '' : ' 🔒'}</span>
+        <span class="m-desc"><span>${avail ? m.desc : 'недоступно на тарифе'}</span><span>${avail ? (q >= 100 ? '100%' : q + '%') : ''}</span></span>
+        <span class="m-bar"><i style="width:${avail ? q : 0}%"></i></span>
+      </span>`;
+    list.appendChild(b);
+  });
+}
+$('#model-list').addEventListener('click', e => {
+  const b = e.target.closest('.mbtn');
+  if (!b || b.disabled) return;
+  setModel(b.dataset.model);
+});
+
+function renderModelSelect() {
+  const sel = $('#model-select');
+  if (!sel) return;
+  sel.innerHTML = '';
+  Object.entries(MODELS).forEach(([id, m]) => {
+    const o = document.createElement('option');
+    o.value = id;
+    o.textContent = m.name + (isAllowed(id) ? '' : ' 🔒');
+    o.disabled = !isAllowed(id);
+    sel.appendChild(o);
+  });
+  sel.value = state.model;
+}
+$('#model-select').addEventListener('change', e => setModel(e.target.value));
+
+function renderTopbar() {
+  const m = MODELS[state.model] || MODELS.move;
+  const q = quality(state.model);
+  $('#topbar-title').textContent = m.name;
+  const d = state.dialogs.find(x => x.id === state.chatId);
+  const acc = q >= 100 ? 'полный доступ' : 'доступ ' + q + '%';
+  $('#topbar-sub').textContent = acc + (d ? ' · ' + (d.title || 'диалог') : ' · новый диалог');
+}
+
+function renderMeter() {
+  const i = state.info;
+  if (!i) return;
+  const fill = $('#meter-fill'), txt = $('#meter-text'), pct = $('#meter-pct');
+  if (i.unlimited) {
+    fill.style.width = '100%';
+    txt.textContent = '∞ безлимит';
+    pct.textContent = nf.format(i.tokens_used) + ' ед.';
+  } else {
+    const used = Math.min(i.tokens_used, i.tokens_limit);
+    const p = i.tokens_limit ? Math.round(used / i.tokens_limit * 100) : 0;
+    fill.style.width = Math.min(100, p) + '%';
+    txt.textContent = nf.format(used) + ' / ' + nf.format(i.tokens_limit);
+    pct.textContent = p + '%';
+  }
+}
+
+/* ================= чат ================= */
+const chatEl = $('#chat');
+let stick = true;
+
+function nearBottom() { return chatEl.scrollHeight - chatEl.scrollTop - chatEl.clientHeight < 140; }
+function updToBottom() { $('#to-bottom').classList.toggle('on', !stick && state.messages.length > 0); }
+function stickToBottom(force) {
+  if (force) stick = true;
+  if (stick) chatEl.scrollTop = chatEl.scrollHeight;
+  updToBottom();
+}
+chatEl.addEventListener('scroll', () => { stick = nearBottom(); updToBottom(); });
+$('#to-bottom').onclick = () => { stick = true; chatEl.scrollTo({ top: chatEl.scrollHeight, behavior: 'smooth' }); };
+
+function metaHTML(m, isBot) {
+  const meta = m.meta;
+  if (!meta) return '';
+  const parts = [];
+
+  if (isBot && typeof meta.ms === 'number') {
+    parts.push(`<span title="Время генерации"><i class="m-i">⏱</i>${fmtMs(meta.ms)}</span>`);
+  }
+
+  if (typeof meta.tokens === 'number') {
+    const units = applyFactor(meta.tokens);
+    const src = meta.src || 'estimate';
+    let tip, cls = 'calc';
+    if (!isBot) { cls = 'approx'; tip = 'Оценка запроса вместе с историей'; }
+    else if (src === 'provider') { cls = 'exact'; tip = 'Токены по данным провайдера'; }
+    else if (src === 'tokenizer') { cls = 'calc'; tip = 'Посчитано BPE-токенизатором в браузере'; }
+    else { cls = 'approx'; tip = 'Оценка: usage не пришёл, токенизатор не загрузился'; }
+
+    tip += '. Токенов модели: ' + fmtTok(meta.tokens);
+    if (typeof meta.prompt === 'number' && typeof meta.completion === 'number') {
+      tip += ` (запрос ${fmtTok(meta.prompt)} + ответ ${fmtTok(meta.completion)})`;
+    }
+    if (state.factor !== 1) tip += '. Коэффициент единиц: ' + fmtFactor();
+
+    parts.push(`<span class="${cls}" title="${esc(tip)}"><i class="m-i">⛁</i>${fmtTok(units)} ед.</span>`);
+  }
+
+  if (!parts.length) return '';
+  return `<div class="msg-meta${isBot ? '' : ' user-meta'}">${parts.join('')}</div>`;
+}
+
+function actionsHTML(m, i) {
+  const isLast = i === state.messages.length - 1;
+  return `<div class="msg-actions">
+    <button class="act" data-act="copy" data-i="${i}">⧉ Копировать</button>
+    ${isLast && m.role === 'assistant' && !m.error ? `<button class="act" data-act="regen" data-i="${i}">↻ Ещё раз</button>` : ''}
+  </div>`;
+}
+
+function messageNode(m, i) {
+  const div = document.createElement('div');
+  if (m.role === 'user') {
+    div.className = 'msg user';
+    const img = m.image ? `<img src="${m.image}" alt="Изображение пользователя">` : '';
+    div.innerHTML = `<div class="user-col"><div class="bubble">${img}${esc(m.content)}</div>${metaHTML(m, false)}</div>`;
+  } else {
+    div.className = 'msg bot' + (m.error ? ' err' : '');
+    div.style.setProperty('--m', (MODELS[m.model] || MODELS[state.model]).color);
+    div.innerHTML = `<div class="avatar">✳</div><div class="body">
+      <div class="md">${m.error ? esc(m.content) : md(m.content)}</div>
+      <div class="msg-foot">
+        ${metaHTML(m, true)}
+        ${m.error ? '' : actionsHTML(m, i)}
+      </div>
+    </div>`;
+  }
+  return div;
+}
+
+function emptyNode() {
+  const id = state.model;
+  const m = MODELS[id];
+  const div = document.createElement('div');
+  div.className = 'empty';
+  div.innerHTML = `
+    <div class="empty-mark"><span class="ring"></span><span class="ring"></span><span class="core">✳</span></div>
+    <h2>Чем помочь?</h2>
+    <p>${esc(m.name)} · ${esc(m.desc)}.</p>
+    ${hasProvider() ? '' : `<div class="demo-note"><b>Демо-режим</b> — провайдер не подключён. <button data-act="provider">Подключить ИИ</button></div>`}
+    <div class="switch-row">
+      ${Object.entries(MODELS).map(([k, mm]) => `<button class="switch-btn${state.model === k ? ' on' : ''}" data-switch="${k}" style="--m:${mm.color}" ${isAllowed(k) ? '' : 'disabled'}>${esc(mm.short)}${isAllowed(k) ? '' : ' 🔒'}</button>`).join('')}
+    </div>
+    <div class="chips">${(SUGGESTIONS[id] || []).map(s => `<button class="chip-btn">${esc(s)}</button>`).join('')}</div>`;
+  return div;
+}
+
+function renderChat() {
+  const wasStick = nearBottom();
+  const oldTop = chatEl.scrollTop;
+  chatEl.innerHTML = '';
+  if (!state.messages.length) {
+    chatEl.appendChild(emptyNode());
+    updToBottom();
+    return;
+  }
+  state.messages.forEach((m, i) => chatEl.appendChild(messageNode(m, i)));
+  chatEl.scrollTop = wasStick ? chatEl.scrollHeight : oldTop;
+  stick = nearBottom();
+  updToBottom();
+}
+
+function pushUser(text, image) {
+  const msg = {
+    role: 'user', content: text,
+    meta: { tokens: countTokens(text) + MSG_OVERHEAD, exact: false, src: 'estimate' }
+  };
+  if (image) msg.image = image;
+  state.messages.push(msg);
+  chatEl.querySelector('.empty')?.remove();
+  chatEl.appendChild(messageNode(msg, state.messages.length - 1));
+  stickToBottom(true);
+  saveChat();
+}
+/* ================= изображения ================= */
+function renderAttach() {
+  const box = $('#attach-prev');
+  const btn = $('#attach-btn');
+  const modelOk = state.model === 'vision' && isAllowed('vision');
+  if (btn) {
+    btn.disabled = !modelOk;
+    btn.title = modelOk ? 'Прикрепить изображение' : 'Картинки доступны в meowwq vision 0.1';
+  }
+  if (!box) return;
+  box.hidden = !state.pendingImage;
+  box.innerHTML = state.pendingImage
+    ? `<img src="${state.pendingImage}" alt="Вложение"><button class="attach-x" id="attach-x" title="Убрать">✕</button>`
+    : '';
+  const x = $('#attach-x');
+  if (x) x.onclick = () => { state.pendingImage = null; renderAttach(); };
+}
+
+async function readImage(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => {
+      const i = new Image();
+      i.onload = () => res(i);
+      i.onerror = rej;
+      i.src = url;
+    });
+    const max = 1100;
+    const r = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.width * r);
+    c.height = Math.round(img.height * r);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    let out = c.toDataURL('image/jpeg', 0.82);
+    if (out.length > 900000) out = c.toDataURL('image/jpeg', 0.6);
+    return out;
+  } finally { URL.revokeObjectURL(url); }
+}
+
+/* ================= действия с кодом ================= */
+const MIME = {
+  js: 'text/javascript', ts: 'text/typescript', json: 'application/json', html: 'text/html',
+  css: 'text/css', py: 'text/x-python', sql: 'application/sql', sh: 'text/x-sh',
+  md: 'text/markdown', yml: 'text/yaml', rs: 'text/rust', go: 'text/x-go',
+  java: 'text/x-java', php: 'application/x-httpd-php', cpp: 'text/x-c++src',
+  c: 'text/x-csrc', cs: 'text/plain', kt: 'text/plain', swift: 'text/plain', txt: 'text/plain'
+};
+
+function downloadCode(code, lang) {
+  const l = String(lang || '').toLowerCase();
+  const ext = EXT[l] || (l && /^[a-z0-9]{1,6}$/.test(l) ? l : 'txt');
+  const blob = new Blob([code], { type: (MIME[ext] || 'text/plain') + ';charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'meowwq-snippet.' + ext;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast('Файл скачан');
+}
+
+function guessLang(src) {
+  const s = String(src);
+  if (/^\s*(select|insert|update|delete|create|alter)\b/i.test(s)) return 'sql';
+  if (/^\s*[{[]/.test(s) && /"[^"]+"\s*:/.test(s)) return 'json';
+  if (/<\/?[a-z][\w-]*[\s>]/i.test(s)) return 'html';
+  if (/\b(def|import|from|class)\b[\s\S]*:/.test(s) && !/\bfunction\b/.test(s)) return 'py';
+  if (/^\s*#include|\bint main\s*\(/.test(s)) return 'cpp';
+  if (/\b(const|let|var|function|=>|async|await)\b/.test(s)) return 'js';
+  if (/[.#][\w-]+\s*\{[^}]*:/.test(s)) return 'css';
+  if (/^\s*(npm|git|cd|sudo|apt|docker)\b/m.test(s)) return 'sh';
+  return '';
+}
+
+function wrapCode() {
+  const t = $('#input');
+  const s = t.selectionStart, e2 = t.selectionEnd, v = t.value;
+  if (s !== e2) {
+    const sel = v.slice(s, e2);
+    const ins = '```' + guessLang(sel) + '\n' + sel + '\n```';
+    t.value = v.slice(0, s) + ins + v.slice(e2);
+    t.selectionStart = s;
+    t.selectionEnd = s + ins.length;
+  } else {
+    const ins = '```js\n\n```';
+    t.value = v.slice(0, s) + ins + v.slice(e2);
+    t.selectionStart = t.selectionEnd = s + 6;
+  }
+  t.focus();
+  autoGrow();
+}
+
+chatEl.addEventListener('click', async e => {
+  const prov = e.target.closest('[data-act="provider"]');
+  if (prov) { providerModal(); return; }
+
+  const sw = e.target.closest('[data-switch]');
+  if (sw) { setModel(sw.dataset.switch); return; }
+
+  const chip = e.target.closest('.chip-btn');
+  if (chip) { const t = $('#input'); t.value = chip.textContent; t.focus(); autoGrow(); return; }
+
+  const cb = e.target.closest('[data-code-act]');
+  if (cb) {
+    const block = cb.closest('.code-block');
+    const codeEl = block?.querySelector('code');
+    const raw = codeEl ? codeEl.textContent : '';
+    const lang = block?.dataset.lang || '';
+    const act = cb.dataset.codeAct;
+
+    if (act === 'copy') copy(raw);
+    else if (act === 'download') downloadCode(raw, lang);
+    else if (act === 'insert') {
+      const t = $('#input');
+      const prefix = t.value.trim() ? t.value.replace(/\s*$/, '\n\n') : '';
+      t.value = prefix + '```' + lang + '\n' + raw + '\n```\n';
+      t.focus();
+      autoGrow();
+      t.scrollTop = t.scrollHeight;
+      toast('Вставлено в поле ввода');
+    } else if (act === 'wrap') {
+      const pre = block.querySelector('pre');
+      pre.classList.toggle('wrap');
+      cb.classList.toggle('on', pre.classList.contains('wrap'));
+    }
+    return;
+  }
+
+  const act = e.target.closest('[data-act]');
+  if (!act) return;
+  const i = +act.dataset.i;
+  const m = state.messages[i];
+  if (act.dataset.act === 'copy' && m) copy(m.content);
+  if (act.dataset.act === 'regen') regenerate();
+});
+
+/* ================= стриминг ================= */
+function makeStreamer(mdEl) {
+  let text = '';
+  let lastPaint = 0;
+  const paint = caret => {
+    mdEl.innerHTML = md(text) + (caret ? '<span class="caret"></span>' : '');
+    if (stick) chatEl.scrollTop = chatEl.scrollHeight;
+    updToBottom();
+  };
+  return {
+    push(d) {
+      if (!d) return;
+      text += d;
+      const now = performance.now();
+      if (now - lastPaint > 35) { lastPaint = now; paint(true); }
+    },
+    get text() { return text; },
+    end() { paint(false); }
+  };
+}
+
+async function typeOut(stream, full, signal) {
+  const step = Math.max(1, Math.ceil(full.length / 200));
+  for (let i = 0; i < full.length; i += step) {
+    if (signal.aborted) break;
+    stream.push(full.slice(i, i + step));
+    await sleep(16);
+  }
+}
+
+function findUsage(j) {
+  if (!j || typeof j !== 'object') return null;
+  const cands = [j.usage, j.response?.usage, j.data?.usage, j.message?.usage, j.result?.usage];
+  for (const u of cands) {
+    if (!u || typeof u !== 'object') continue;
+    const p = Number(u.prompt_tokens ?? u.input_tokens ?? 0) || 0;
+    const c = Number(u.completion_tokens ?? u.output_tokens ?? 0) || 0;
+    const t = Number(u.total_tokens ?? 0) || (p + c);
+    if (t > 0) return { prompt: p, completion: c, total: t, raw: u };
+  }
+  return null;
+}
+
+async function callProviderStream(modelId, onDelta, signal) {
+  const p = state.provider;
+  const q = quality(modelId);
+  const meta = MODELS[modelId];
+
+  const model = p[meta.mKey] || providerDefaults()[meta.mKey];
+
+  const maxTokens =
+    modelId === 'flash' ? (q >= 80 ? 600 : 260) :
+    modelId === 'vision' ? (q >= 80 ? 1200 : 600) :
+    modelId === 'think' ? (q >= 80 ? 2400 : 1000) :
+    (q >= 80 ? 1800 : q >= 45 ? 700 : 320);
+
+  let sys = meta.sys;
+  if (q < 100) sys += `\n\nОграничение доступа (${q}%): отвечай очень кратко и по существу, без длинных вступлений.`;
+
+  const history = state.messages.filter(m => !m.error).slice(-12).map(m => {
+    if (m.role === 'user' && m.image) {
+      return { role: 'user', content: [{ type: 'text', text: m.content || 'Опиши изображение' }, { type: 'image_url', image_url: { url: m.image } }] };
+    }
+    return { role: m.role, content: m.content };
+  });
+
+  const url = p.api_base.replace(/\/+$/, '') + '/chat/completions';
+
+  const base = {
+    model,
+    messages: [{ role: 'system', content: sys }, ...history],
+    max_tokens: maxTokens,
+    temperature: modelId === 'flash' ? 0.4 : modelId === 'code' ? 0.3 : modelId === 'think' ? 0.5 : 0.7,
+    stream: true
+  };
+
+  const variants = [
+    { ...base, stream_options: { include_usage: true } },
+    { ...base, usage: { include: true } },
+    { ...base, stream_options: { include_usage: true }, usage: { include: true } },
+    { ...base }
+  ];
+
+  const doFetch = b => fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept': 'text/event-stream, application/json',
+      'Authorization': 'Bearer ' + p.api_key
+    },
+    body: JSON.stringify(b),
+    signal
+  });
+
+  let res = null, lastText = '';
+  for (const b of variants) {
+    const r = await doFetch(b);
+    if (r.ok) { res = r; break; }
+    lastText = await r.text().catch(() => '');
+    res = r;
+    if (r.status !== 400 && r.status !== 404 && r.status !== 422) break;
+  }
+  if (!res || !res.ok) {
+    throw new Error('провайдер вернул ' + (res?.status ?? '?') + (lastText ? ' · ' + lastText.slice(0, 140) : ''));
+  }
+
+  let usage = null, acc = '';
+  const push = d => { acc += d; onDelta(d); };
+
+  const ct = res.headers.get('content-type') || '';
+  if (!ct.includes('event-stream') || !res.body) {
+    const data = await res.json().catch(() => null);
+    if (!data) throw new Error('не удалось разобрать ответ провайдера');
+    usage = findUsage(data) || usage;
+    const out = data?.choices?.[0]?.message?.content;
+    if (!out) throw new Error('пустой ответ модели');
+    push(out);
+  } else {
+    const reader = res.body.getReader();
+    const dec = new TextDecoder();
+    let buf = '';
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let idx;
+      while ((idx = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, idx).replace(/\r$/, '').trim();
+        buf = buf.slice(idx + 1);
+        if (!line || line.startsWith(':')) continue;
+        const payload = line.startsWith('data:') ? line.slice(5).trim() : line;
+        if (!payload || payload === '[DONE]') continue;
+        let j;
+        try { j = JSON.parse(payload); } catch { continue; }
+        const u = findUsage(j);
+        if (u) usage = u;
+        const d = j.choices?.[0]?.delta?.content;
+        if (d) push(d);
+      }
+    }
+  }
+
+  const estPrompt = promptTokens(sys, history);
+  const estCompletion = countTokens(acc);
+  const local = estPrompt + estCompletion;
+  const localSrc = tokenize ? 'tokenizer' : 'estimate';
+
+  lastDebug = {
+    at: new Date().toLocaleString('ru-RU'),
+    url, model,
+    usage: usage ? { prompt: usage.prompt, completion: usage.completion, total: usage.total, raw: usage.raw } : null,
+    local, localSrc, localPrompt: estPrompt, localCompletion: estCompletion
+  };
+
+  if (usage && usage.total > 0) {
+    return {
+      exact: true, tokens: usage.total,
+      prompt: usage.prompt || 0, completion: usage.completion || 0,
+      src: 'provider'
+    };
+  }
+  return { exact: false, tokens: local, prompt: estPrompt, completion: estCompletion, src: localSrc };
+}
+
+/* ================= демо-ответ ================= */
+function demoReply(text, modelId) {
+  const name = MODELS[modelId].name;
+  const BT = String.fromCharCode(96).repeat(3);
+  const head = `**${name}** · демо-режим\n\nПровайдер нейросетей ещё не подключён, поэтому вместо генерации — заготовленный ответ:\n\n> ${String(text).slice(0, 220)}\n\n`;
+
+  if (modelId === 'flash') {
+    return head + '**Коротко:** подключите провайдера кнопкой «Подключить провайдера» в сайдбаре — и здесь появится настоящий быстрый ответ в 1–4 предложения.';
+  }
+  if (modelId === 'code') {
+    const code = 'async function retry(fn, { tries = 3, base = 300 } = {}) {\n  for (let i = 0; i < tries; i++) {\n    try {\n      return await fn();\n    } catch (err) {\n      if (i === tries - 1) throw err;\n      await new Promise(r => setTimeout(r, base * 2 ** i));\n    }\n  }\n}';
+    return head + 'Так ответит модель после подключения провайдера:\n\n' + BT + 'js\n' + code + '\n' + BT;
+  }
+  if (modelId === 'vision') {
+    return head + '1. Нажмите ▣ рядом с полем ввода и выберите картинку.\n2. Подключите провайдера — подойдёт любая мультимодальная модель (например `gpt-4o`).\n3. После этого vision разберёт скриншот, схему или фото и ответит по содержимому.';
+  }
+  if (modelId === 'think') {
+    return head + '**Как думает think:** сначала выделяет факторы, затем сравнивает варианты и даёт вывод с оговорками.\n\nЧтобы увидеть настоящее рассуждение, подключите провайдера (например `gpt-4o`) — демо-режим показывает только структуру ответа.';
+  }
+  return head + '1. Кнопка «Подключить провайдера» в сайдбаре.\n2. Укажите `api_base` и `api_key` любого OpenAI-совместимого endpoint.\n3. Диагностика токенов покажет usage и коэффициент единиц.';
+}
+
+/* ================= отправка ================= */
+function setGenbar(on) { $('#genbar')?.classList.toggle('on', !!on); }
+
+function setBusyUI(on) {
+  const b = $('#send');
+  setGenbar(on);
+  if (on) {
+    b.classList.add('stop');
+    b.innerHTML = '■';
+    b.title = 'Остановить';
+    b.disabled = false;
+    b.onclick = stop;
+  } else {
+    b.classList.remove('stop');
+    b.innerHTML = '↑';
+    b.title = 'Отправить (Enter)';
+    b.disabled = false;
+    b.onclick = send;
+  }
+}
+function stop() { if (state.abort) state.abort.abort(); }
+
+async function send() {
+  if (state.busy) return;
+  const t = $('#input');
+  const text = t.value.trim();
+  const image = state.pendingImage;
+  if (!text && !image) return;
+  if (image && (state.model !== 'vision' || !isAllowed('vision'))) {
+    return toast('Изображения принимает только meowwq vision 0.1');
+  }
+  const i = state.info;
+  if (i && !i.unlimited && i.tokens_used >= i.tokens_limit) return toast('Расчётные единицы исчерпаны');
+
+  t.value = '';
+  t.style.height = 'auto';
+  state.pendingImage = null;
+  renderAttach();
+  stickToBottom(true);
+  pushUser(text || 'Опиши изображение', image);
+  await answer();
+}
+
+async function answer() {
+  const last = state.messages[state.messages.length - 1];
+  if (!last || last.role !== 'user') return;
+
+  state.busy = true;
+  setBusyUI(true);
+  const ac = new AbortController();
+  state.abort = ac;
+
+  const holder = document.createElement('div');
+  holder.className = 'msg bot';
+  holder.style.setProperty('--m', MODELS[state.model].color);
+  holder.innerHTML = '<div class="avatar">✳</div><div class="body"><div class="md"><span class="dots"><i></i><i></i><i></i></span></div></div>';
+  chatEl.appendChild(holder);
+  stickToBottom(true);
+
+  const mdEl = holder.querySelector('.md');
+  const stream = makeStreamer(mdEl);
+
+  let errMsg = null, tokens = 0, promptUsed = 0, completionUsed = 0, src = 'estimate';
+  const t0 = performance.now();
+  const modelId = state.model;
+
+  try {
+    if (hasProvider()) {
+      const r = await callProviderStream(modelId, d => stream.push(d), ac.signal);
+      src = r.src;
+      tokens = Math.round(r.tokens || 0);
+      promptUsed = Math.round(r.prompt || 0);
+      completionUsed = Math.round(r.completion || 0);
+      if (src === 'provider' && !promptUsed && !completionUsed) {
+        completionUsed = countTokens(stream.text);
+        promptUsed = Math.max(0, tokens - completionUsed);
+      }
+    } else {
+      await sleep(modelId === 'flash' ? 200 : 420);
+      const full = demoReply(last.content, modelId);
+      if (ac.signal.aborted) throw Object.assign(new Error('aborted'), { name: 'AbortError' });
+      await typeOut(stream, full, ac.signal);
+      promptUsed = promptTokens(MODELS[modelId].sys, [last]);
+      completionUsed = countTokens(stream.text);
+      tokens = promptUsed + completionUsed;
+      src = tokenize ? 'tokenizer' : 'estimate';
+    }
+  } catch (e) {
+    if (e?.name !== 'AbortError') errMsg = e?.message || String(e);
+  }
+
+  const ms = Math.max(0, Math.round(performance.now() - t0));
+  stream.end();
+
+  const text = stream.text.trim();
+  const aborted = ac.signal.aborted;
+
+  state.busy = false;
+  state.abort = null;
+  setBusyUI(false);
+
+  if (!text && !errMsg) { holder.remove(); return; }
+
+  const msg = {
+    role: 'assistant',
+    content: text,
+    model: modelId,
+    meta: { ms, tokens, exact: src === 'provider', src, prompt: promptUsed, completion: completionUsed }
+  };
+
+  if (errMsg) {
+    msg.error = true;
+    msg.content = '⚠️ Не удалось получить ответ: ' + errMsg;
+    delete msg.meta;
+  } else if (aborted) {
+    msg.content = text + '\n\n*остановлено*';
+  }
+
+  state.messages.push(msg);
+  saveChat();
+  renderChat();
+  renderTopbar();
+  stickToBottom(true);
+
+  if (!errMsg && tokens > 0) {
+    state.sessionTokens += tokens;
+    renderSession();
+    await charge(applyFactor(tokens));
+  }
+}
+
+function regenerate() {
+  if (state.busy) return toast('Дождитесь окончания ответа');
+  let lastUser = -1;
+  for (let i = state.messages.length - 1; i >= 0; i--) {
+    if (state.messages[i].role === 'user') { lastUser = i; break; }
+  }
+  if (lastUser < 0) return;
+  state.messages = state.messages.slice(0, lastUser + 1);
+  saveChat();
+  renderChat();
+  answer();
+}
+
+/* ================= списание единиц ================= */
+async function charge(units) {
+  units = Math.max(1, Math.round(units));
+  let handled = false;
+  try {
+    const { data, error } = await sb.rpc('meowwq_consume', { p_key: state.key, p_tokens: units });
+    if (!error && data) {
+      handled = true;
+      if (data.ok) {
+        state.info.tokens_used = data.tokens_used;
+        state.info.tokens_limit = data.tokens_limit;
+        renderMeter();
+      } else if (data.error === 'quota_exceeded') {
+        toast('Расчётные единицы исчерпаны');
+        renderMeter();
+      } else if (data.error === 'expired' || data.error === 'disabled') {
+        toast('Ключ неактивен');
+        logout();
+      }
+    }
+  } catch {}
+
+  if (!handled) {
+    const list = readJSON(LS_LOCAL_KEYS, []) || [];
+    const idx = list.findIndex(k => k.key === state.key);
+    if (idx >= 0) {
+      list[idx].tokens_used = (Number(list[idx].tokens_used) || 0) + units;
+      writeJSON(LS_LOCAL_KEYS, list);
+      state.info.tokens_used = list[idx].tokens_used;
+    } else if (state.info && !state.info.unlimited) {
+      state.info.tokens_used = (state.info.tokens_used || 0) + units;
+    }
+    renderMeter();
+    if (state.info && !state.info.unlimited && state.info.tokens_used >= state.info.tokens_limit) {
+      toast('Расчётные единицы исчерпаны');
+    }
+  }
+}
+
+/* ================= тарифы и покупка ================= */
+function renderPlans() {
+  const grid = $('#plans-grid');
+  if (!grid) return;
+  const months = state.months || 1;
+
+  const row = $('#months-row');
+  if (row) {
+    row.innerHTML = MONTHS.map(m =>
+      `<button type="button" class="switch-btn${m === months ? ' on' : ''}" data-months="${m}">${m} ${monthWord(m)}</button>`
+    ).join('');
+    $$('[data-months]', row).forEach(b => {
+      b.onclick = () => { state.months = +b.dataset.months; renderPlans(); };
+    });
+  }
+
+  grid.innerHTML = PLANS.map((p, i) => `
+    <div class="plan${p.featured ? ' featured' : ''}" style="--i:${i}">
+      <div class="tag">${esc(p.tag)}</div>
+      <h3>${esc(p.name)}</h3>
+      <div class="price">${planPrice(p, months)}<small>${months > 1 ? 'за ' + months + ' мес.' : 'в месяц'}</small></div>
+      <ul>${p.perks.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      ${months > 1 ? `<div class="plan-note">${fmtTok(p.limit * months)} единиц · ${months * 30} дней</div>` : ''}
+      <button class="btn ${p.featured ? 'primary' : 'ghost'} full" data-buy="${p.id}">Оформить</button>
+    </div>`).join('');
+
+  $$('[data-buy]', grid).forEach(b => { b.onclick = () => buy(b.dataset.buy, b); });
+}
+
+async function buy(planId, btn) {
+  const months = state.months || 1;
+  const old = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Оформление…';
+
+  let key = null, serverOk = false;
+  try {
+    const { data, error } = await sb.rpc('meowwq_buy', { p_plan: planId, p_months: months });
+    if (!error && data?.ok && data.key) { key = data.key; serverOk = true; }
+    else if (months === 1) {
+      const r2 = await sb.rpc('meowwq_buy', { p_plan: planId });
+      if (!r2.error && r2.data?.ok && r2.data.key) { key = r2.data.key; serverOk = true; }
+    }
+  } catch {}
+
+  if (!key) key = makeLocalKey(planId, months).key;
+
+  btn.disabled = false;
+  btn.textContent = old;
+
+  const plan = planBase(planId);
+  const days = plan.days * months;
+  showModal('Ключ готов', `
+    <p class="lead">Тариф <b>${esc(plan.name)}</b> активирован на ${days} дней (${months} ${monthWord(months)}), ${fmtTok(plan.limit * months)} единиц. Сохраните ключ — он больше не будет показан.</p>
+    <div class="key-box mono">${esc(key)}</div>
+    ${serverOk ? '' : '<div class="diag-note">Демо-оплата: ключ создан в этом браузере. Он работает для входа и виден в админке этого устройства.</div>'}`,
+    [
+      { label: 'Скопировать', cls: 'ghost', fn: () => copy(key) },
+      { label: 'Войти с ключом', cls: 'primary', fn: () => { closeModal(); $('#key-input').value = key; doLogin(key); } }
+    ]);
+}
+
+/* ================= авторизация ================= */
 function authError(msg) {
   const el = $('#auth-error');
   el.textContent = msg; el.hidden = !msg;
+}
+function defaultModel() {
+  return ['ultimate', 'max', 'plus', 'standart'].map(p => PLANS.find(x => x.id === p)).flatMap(p => Object.keys(MODELS).filter(id => p?.allow[id]))[0] || 'move';
 }
 
 async function doLogin(key, silent = false) {
@@ -337,26 +2030,54 @@ async function doLogin(key, silent = false) {
   if (!silent) { btn.disabled = true; btn.textContent = 'Проверка…'; }
   authError('');
 
-  const { data, error } = await sb.rpc('meowwq_login', { p_key: key });
-
-  if (!silent) { btn.disabled = false; btn.textContent = 'Войти'; }
-  if (error) return authError('Ошибка сети: ' + error.message);
-  if (!data || !data.ok) return authError(ERR[data?.error] || 'Не удалось войти');
-
-  state.key = key;
-  state.info = data.key;
-  localStorage.setItem('meowwq_key', key);
+  let info = null, netErr = null, reason = null;
 
   try {
-    const { data: prov } = await sb.rpc('meowwq_provider');
-    state.provider = prov || null;
-  } catch { state.provider = null; }
+    const { data, error } = await sb.rpc('meowwq_login', { p_key: key });
+    if (error) netErr = error.message || String(error);
+    else if (data?.ok && (data.key || data.profile)) info = normalizeKey(data.key || data.profile, key, 'server');
+    else reason = data?.error || 'invalid_key';
+  } catch (e) { netErr = e?.message || String(e); }
 
-  if (!state.info.allow_move && !state.info.allow_code) {
-    return authError('У ключа нет доступа к моделям');
+  if (!info) {
+    const loc = localKeyRecord(key);
+    if (loc && !loc.error) info = normalizeKey(loc, key, 'local');
+    else if (loc?.error) reason = loc.error;
   }
-  state.model = state.info.allow_move ? 'move' : 'code';
-  state.messages = [];
+
+  if (!silent) { btn.disabled = false; btn.textContent = 'Войти'; }
+
+  if (!info) {
+    if (netErr) return authError('Ошибка сети: ' + netErr);
+    return authError(ERR[reason] || 'Не удалось войти');
+  }
+  state.key = key;
+  state.info = info;
+  if (!Object.keys(MODELS).some(isAllowed)) {
+    return authError(ERR.no_models);
+  }
+  try { localStorage.setItem('meowwq_key', key); } catch {}
+
+  state.provider = await resolveProvider();
+  state.factor = await resolveFactor();
+  renderFactor();
+
+  const saved = localStorage.getItem('meowwq_model');
+  state.model = (saved && MODELS[saved] && isAllowed(saved)) ? saved : defaultModel();
+
+  await refreshDialogs();
+
+  const first = state.dialogs[0];
+  if (first) {
+    state.chatId = first.id;
+    if (MODELS[first.model] && isAllowed(first.model)) state.model = first.model;
+    const msgs = state.cloud ? await cloudGet(first.id) : lsLoad(first.id);
+    state.messages = Array.isArray(msgs) && msgs.length ? msgs : lsLoad(first.id);
+  } else {
+    state.chatId = null;
+    state.messages = [];
+  }
+
   enterApp();
 }
 
@@ -364,235 +2085,222 @@ function enterApp() {
   show('screen-app');
   renderSidebar();
   renderModels();
+  renderModelSelect();
+  renderTopbar();
   renderMeter();
+  renderSession();
+  renderFactor();
+  paintCntMode();
+  renderAttach();
   renderChat();
+  setTimeout(() => $('#input')?.focus(), 60);
 }
 
 function logout() {
-  localStorage.removeItem('meowwq_key');
-  state.key = null; state.info = null; state.messages = []; state.provider = null;
+  try { localStorage.removeItem('meowwq_key'); } catch {}
+  state.key = null; state.info = null; state.model = 'move';
+  state.messages = []; state.dialogs = []; state.chatId = null;
+  state.provider = null; state.sessionTokens = 0; state.cloud = false;
+  state.pendingImage = null;
+  lastDebug = null;
   $('#key-input').value = '';
+  closeSidebar();
   show('screen-auth');
 }
 
-/* ---------------- сайдбар ---------------- */
-function renderSidebar() {
-  const i = state.info;
-  $('#plan-badge').textContent = 'meowwq ' + i.plan + (i.unlimited ? ' · ∞' : '');
-  $('#key-mini').textContent = state.key;
-  $('#admin-link').hidden = !i.is_admin;
+/* ================= переключение модели ================= */
+function setModel(id) {
+  if (!MODELS[id]) return;
+  if (!isAllowed(id)) { toast('Нейросеть недоступна на вашем тарифе'); renderModels(); renderModelSelect(); return; }
+  if (state.model === id) { closeSidebar(); return; }
+  if (state.busy) return toast('Дождитесь окончания ответа');
+
+  state.model = id;
+  try { localStorage.setItem('meowwq_model', id); } catch {}
+  renderModels(); renderModelSelect(); renderTopbar(); renderAttach();
+  closeSidebar();
+  toast('Нейросеть: ' + MODELS[id].name);
+  if (state.messages.length) saveChat();
 }
-function renderModels() {
-  const list = $('#model-list'); list.innerHTML = '';
-  Object.entries(MODELS).forEach(([id, m]) => {
-    const avail = !!state.info[m.aKey];
-    const q = state.info[m.qKey];
-    const b = document.createElement('button');
-    b.className = 'mbtn' + (state.model === id ? ' active' : '');
-    b.disabled = !avail;
-    b.innerHTML = `<span class="nm">${m.name}${avail ? '' : ' 🔒'}</span>
-      <span class="ds">${avail ? (q >= 100 ? 'полный доступ' : 'урезанный доступ · ' + q + '%') : 'недоступно на тарифе'}</span>`;
-    b.onclick = () => { state.model = id; renderModels(); renderChat(); renderTopbar(); };
-    list.appendChild(b);
-  });
-  renderTopbar();
-}
-function renderTopbar() {
-  const id = currentModel();
-  const m = MODELS[id], q = state.info[m.qKey];
-  $('#topbar-title').textContent = m.name;
-  const chip = $('#access-chip');
-  if (q >= 100) { chip.textContent = 'полный доступ'; chip.className = 'chip'; }
-  else { chip.textContent = 'урезанный доступ · ' + q + '%'; chip.className = 'chip warn'; }
-}
-function renderMeter() {
-  const i = state.info;
-  const fill = $('#meter-fill'), txt = $('#meter-text'), pct = $('#meter-pct');
-  if (i.unlimited) {
-    fill.style.width = '100%';
-    txt.textContent = '∞ безлимит';
-    pct.textContent = nf.format(i.tokens_used) + ' использовано';
-  } else {
-    const used = Math.min(i.tokens_used, i.tokens_limit);
-    const p = i.tokens_limit ? Math.round(used / i.tokens_limit * 100) : 0;
-    fill.style.width = p + '%';
-    txt.textContent = nf.format(used) + ' / ' + nf.format(i.tokens_limit);
-    pct.textContent = p + '%';
+
+/* ================= диагностика ================= */
+function diagHTML() {
+  if (!lastDebug) {
+    return `<p class="lead">Ответов модели ещё не было. Отправьте сообщение и откройте диагностику снова.</p>
+      <div class="diag-note">Если под ответом цифра ровно в 3 раза меньше, чем в панели провайдера, администратор задаёт коэффициент единиц в админ-консоли. Он применяется ко всем ключам и всем устройствам.</div>`;
   }
+  const d = lastDebug, u = d.usage;
+  const ratio = (u && d.local) ? u.total / d.local : null;
+  const rows = [];
+  rows.push(`<div class="diag-row"><span>Endpoint</span><b>${esc(d.url || '—')}</b></div>`);
+  rows.push(`<div class="diag-row"><span>Модель в запросе</span><b>${esc(d.model || '—')}</b></div>`);
+  rows.push(`<div class="diag-row"><span>Наш подсчёт (${esc(d.localSrc)})</span><b>${fmtTok(d.local)}</b></div>`);
+  if (u) {
+    rows.push(`<div class="diag-row"><span>usage: prompt</span><b>${fmtTok(u.prompt)}</b></div>`);
+    rows.push(`<div class="diag-row"><span>usage: completion</span><b>${fmtTok(u.completion)}</b></div>`);
+    rows.push(`<div class="diag-row"><span>usage: total</span><b class="hot">${fmtTok(u.total)}</b></div>`);
+  } else {
+    rows.push(`<div class="diag-row"><span>usage от провайдера</span><b>нет</b></div>`);
+  }
+  rows.push(`<div class="diag-row"><span>Коэффициент единиц</span><b class="hot">${fmtFactor()}</b></div>`);
+  if (ratio) {
+    const r = Math.round(ratio * 100) / 100;
+    rows.push(`<div class="diag-row"><span>total / наш подсчёт</span><b>×${String(r).replace('.', ',')}</b></div>`);
+    if (Math.abs(ratio - 3) < 0.12) {
+      rows.push(`<div class="diag-note"><b>Это ×3.</b> Провайдер тарифицирует не токены модели, а свои единицы (1 единица = 3 токена, обычно из-за кириллицы). Коэффициент задаёт администратор в админ-консоли — он общий для всех ключей.</div>`);
+    } else if (ratio > 1.05) {
+      rows.push(`<div class="diag-note">Провайдер завышает в ${String(r).replace('.', ',')} раза — своя токенизация или кэш промпта.</div>`);
+    } else if (ratio < 0.95) {
+      rows.push(`<div class="diag-note">Провайдер считает меньше: часть промпта, вероятно, ушла в кэш (cached_tokens).</div>`);
+    }
+  }
+  return rows.join('') +
+    `<div class="diag-pre">${esc(JSON.stringify({
+      url: d.url, model: d.model, at: d.at, factor: state.factor,
+      usage: u ? u.raw : null,
+      local: { tokens: d.local, src: d.localSrc, prompt: d.localPrompt, completion: d.localCompletion }
+    }, null, 2))}</div>`;
 }
 
-/* ---------------- чат ---------------- */
-const SUGGESTIONS = {
-  move: ['Составь план на неделю, чтобы всё успевать', 'Объясни договор аренды простыми словами', 'Что приготовить из курицы, риса и лука?'],
-  code: ['Напиши SQL-запрос с оконной функцией', 'Отрефактори этот React-компонент', 'Как работает retry с экспоненциальной задержкой?']
-};
+function openDiag() {
+  showModal('Диагностика токенов', diagHTML(), [
+    { label: 'Копировать JSON', cls: 'ghost', fn: () => copy(JSON.stringify(lastDebug, null, 2)) },
+    { label: 'Понятно', cls: 'primary', fn: closeModal }
+  ]);
+  closeSidebar();
+}
 
-function renderChat() {
-  const chat = $('#chat');
-  if (!state.messages.length) {
-    const id = currentModel();
-    chat.innerHTML = `<div class="empty">
-      <div class="empty-mark">✳</div>
-      <h2>Чем помочь?</h2>
-      <p>${id === 'code' ? 'Инженерные вопросы, код, архитектура, отладка.' : 'Бытовые задачи: планы, документы, советы, обучение.'}</p>
-      <div class="chips">${SUGGESTIONS[id].map(s => `<button class="chip-btn">${esc(s)}</button>`).join('')}</div>
-    </div>`;
-    chat.querySelectorAll('.chip-btn').forEach(b => b.onclick = () => {
-      $('#input').value = b.textContent; $('#input').focus(); autoGrow();
-    });
+let lastDebug = null;
+
+/* ================= мобильный сайдбар ================= */
+const sidebar = $('#sidebar'), scrim = $('#scrim');
+function openSidebar() { sidebar.classList.add('open'); scrim.classList.add('on'); }
+$('#menu-btn').onclick = () => (sidebar.classList.contains('open') ? closeSidebar() : openSidebar());
+scrim.onclick = closeSidebar;
+
+/* ================= поле ввода ================= */
+const ta = $('#input');
+
+function autoGrow() {
+  ta.style.height = 'auto';
+  ta.style.height = Math.min(ta.scrollHeight, 260) + 'px';
+}
+
+function indentSelection(outdent) {
+  const v = ta.value, s = ta.selectionStart, en = ta.selectionEnd;
+  if (s === en) {
+    if (outdent) return;
+    ta.value = v.slice(0, s) + '  ' + v.slice(s);
+    ta.selectionStart = ta.selectionEnd = s + 2;
     return;
   }
-  chat.innerHTML = state.messages.map(m => m.role === 'user'
-    ? `<div class="msg user"><div class="bubble">${esc(m.content)}</div></div>`
-    : `<div class="msg bot"><div class="avatar">✳</div><div class="md">${md(m.content)}</div></div>`
-  ).join('');
-  chat.scrollTop = chat.scrollHeight;
-}
-function showTyping() {
-  const chat = $('#chat');
-  const el = document.createElement('div');
-  el.className = 'msg bot';
-  el.innerHTML = '<div class="avatar">✳</div><div class="dots"><i></i><i></i><i></i></div>';
-  chat.appendChild(el);
-  chat.scrollTop = chat.scrollHeight;
+  const start = v.lastIndexOf('\n', s - 1) + 1;
+  const chunk = v.slice(start, en);
+  const changed = outdent ? chunk.replace(/^ {1,2}/gm, '') : chunk.replace(/^/gm, '  ');
+  ta.value = v.slice(0, start) + changed + v.slice(en);
+  ta.selectionStart = start;
+  ta.selectionEnd = start + changed.length;
 }
 
-/* ---------------- генерация ---------------- */
-async function callProvider(modelId) {
-  const p = state.provider;
-  const q = state.info[MODELS[modelId].qKey];
-  const model = modelId === 'code' ? (p.code_model || 'gpt-4o') : (p.move_model || 'gpt-4o-mini');
-  const maxTokens = q >= 80 ? 1800 : q >= 45 ? 700 : 320;
-
-  let sys = SYSTEM[modelId];
-  if (q < 100) sys += `\n\nОграничение доступа (${q}%): отвечай очень кратко и по существу, без длинных вступлений и лишних рассуждений.`;
-
-  const history = state.messages.slice(-12).map(m => ({ role: m.role, content: m.content }));
-  const url = p.api_base.replace(/\/+$/, '') + '/chat/completions';
-
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + p.api_key },
-    body: JSON.stringify({ model, messages: [{ role: 'system', content: sys }, ...history], max_tokens: maxTokens, temperature: 0.7 })
-  });
-  if (!res.ok) {
-    const t = await res.text().catch(() => '');
-    throw new Error('провайдер вернул ' + res.status + (t ? ' · ' + t.slice(0, 120) : ''));
+ta.addEventListener('input', autoGrow);
+ta.addEventListener('keydown', e => {
+  if (e.key === 'Tab' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    e.preventDefault();
+    indentSelection(e.shiftKey);
+    autoGrow();
+    return;
   }
-  const data = await res.json();
-  const out = data?.choices?.[0]?.message?.content;
-  if (!out) throw new Error('пустой ответ модели');
-  return out;
-}
-
-function demoReply(text) {
-  const m = MODELS[currentModel()].name;
-  return `**${m}** · демо-режим\n\nПровайдер модели ещё не подключён, поэтому полноценный ответ на вопрос:\n\n> ${text.slice(0, 240)}\n\nЧтобы включить реальную генерацию, администратору нужно указать API-адрес и ключ провайдера в админ-консоли (раздел «Провайдер моделей»). Поддерживается любой OpenAI-совместимый эндпоинт — после подключения ответы будет генерировать выбранная модель, а расчётные единицы будут списываться как обычно.`;
-}
-
-async function send() {
-  if (state.busy) return;
-  const ta = $('#input');
-  const text = ta.value.trim();
-  if (!text) return;
-
-  const i = state.info;
-  if (!i.unlimited && i.tokens_used >= i.tokens_limit) return toast('Расчётные единицы исчерпаны');
-
-  state.messages.push({ role: 'user', content: text });
-  ta.value = ''; ta.style.height = 'auto';
-  state.busy = true; $('#send').disabled = true;
-  renderChat(); showTyping();
-
-  let reply;
-  try {
-    if (state.provider && state.provider.api_base && state.provider.api_key) {
-      reply = await callProvider(currentModel());
-    } else {
-      await sleep(700);
-      reply = demoReply(text);
-    }
-  } catch (e) {
-    reply = '⚠️ Не удалось получить ответ: ' + e.message;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'e') {
+    e.preventDefault();
+    wrapCode();
+    return;
   }
-
-  state.messages.push({ role: 'assistant', content: reply });
-  renderChat();
-  await charge(text, reply);
-  state.busy = false; $('#send').disabled = false;
-  ta.focus();
-}
-
-async function charge(userText, reply) {
-  const n = estimateTokens(userText + reply);
-  const { data, error } = await sb.rpc('meowwq_consume', { p_key: state.key, p_tokens: n });
-  if (error || !data) return;
-  if (data.ok) {
-    state.info.tokens_used = data.tokens_used;
-    state.info.tokens_limit = data.tokens_limit;
-    renderMeter();
-  } else if (data.error === 'quota_exceeded') {
-    toast('Расчётные единицы исчерпаны');
-    renderMeter();
-  } else if (data.error === 'expired' || data.error === 'disabled') {
-    toast('Ключ неактивен'); logout();
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+    e.preventDefault();
+    send();
   }
-}
+});
+ta.addEventListener('paste', async e => {
+  if (state.model !== 'vision') return;
+  const item = [...(e.clipboardData?.items || [])].find(x => x.type.startsWith('image/'));
+  if (!item) return;
+  e.preventDefault();
+  const file = item.getAsFile();
+  if (!file) return;
+  state.pendingImage = await readImage(file);
+  renderAttach();
+  toast('Изображение прикреплено');
+});
 
-/* ---------------- тарифы ---------------- */
-function renderPlans() {
-  $('#plans-grid').innerHTML = PLANS.map(p => `
-    <div class="plan${p.featured ? ' featured' : ''}">
-      <div class="tag">${p.tag}</div>
-      <h3>${p.name}</h3>
-      <div class="price">${p.price}<small>${p.period}</small></div>
-      <ul>${p.perks.map(x => `<li>${x}</li>`).join('')}</ul>
-      <button class="btn ${p.featured ? 'primary' : 'ghost'} full" data-buy="${p.id}">Оформить</button>
-    </div>`).join('');
+$('#code-btn').onclick = wrapCode;
+$('#attach-btn').onclick = () => {
+  if (state.model !== 'vision') return toast('Изображения принимает только meowwq vision 0.1');
+  $('#file-input').click();
+};
+$('#file-input').addEventListener('change', async e => {
+  const file = e.target.files?.[0];
+  e.target.value = '';
+  if (!file) return;
+  state.pendingImage = await readImage(file);
+  renderAttach();
+  toast('Изображение прикреплено');
+});
 
-  document.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => buy(b.dataset.buy, b));
-}
-
-async function buy(planId, btn) {
-  const old = btn.textContent;
-  btn.disabled = true; btn.textContent = 'Оформление…';
-  const { data, error } = await sb.rpc('meowwq_buy', { p_plan: planId });
-  btn.disabled = false; btn.textContent = old;
-
-  if (error || !data?.ok) return toast('Не удалось оформить: ' + (data?.error || error?.message));
-
-  const days = planId === 'max' ? '30 дней' : '7 дней';
-  showModal('Ключ готов', `
-    <p style="margin:0 0 14px;color:var(--ink2);font-size:14px">
-      Тариф <b>${esc(planId)}</b> активирован на ${days}. Сохраните ключ — он больше не будет показан.
-    </p>
-    <div class="key-box mono">${esc(data.key)}</div>`,
-    [
-      { label: 'Скопировать', cls: 'ghost', fn: () => copy(data.key) },
-      { label: 'Войти с ключом', cls: 'primary', fn: () => { closeModal(); $('#key-input').value = data.key; doLogin(data.key); } }
-    ]);
-}
-
-/* ---------------- события ---------------- */
+/* ================= события ================= */
 $('#login-btn').onclick = () => doLogin($('#key-input').value);
 $('#key-input').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin($('#key-input').value); });
 $('#to-plans').onclick = () => { renderPlans(); show('screen-plans'); };
 $('#plans-back').onclick = () => show(state.key ? 'screen-app' : 'screen-auth');
 $('#logout').onclick = logout;
-$('#new-chat').onclick = () => { state.messages = []; renderChat(); $('#input').focus(); };
+$('#new-chat').onclick = newChat;
 $('#send').onclick = send;
+$('#diag-btn').onclick = openDiag;
+$('#provider-btn').onclick = providerModal;
+$('#key-mini').onclick = () => { if (state.key) copy(state.key); };
 
-const ta = $('#input');
-function autoGrow() { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 180) + 'px'; }
-ta.addEventListener('input', autoGrow);
-ta.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+$('#dlg-list').addEventListener('click', async e => {
+  const row = e.target.closest('.dlg');
+  if (!row) return;
+  if (e.target.closest('.dlg-x')) return removeChat(row.dataset.id);
+  await openChat(row.dataset.id);
 });
 
-/* ---------------- старт ---------------- */
-const saved = localStorage.getItem('meowwq_key');
-if (saved) doLogin(saved, true); else show('screen-auth');
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeSidebar(); closeModal();
+    if (state.busy) stop();
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && state.key) {
+    e.preventDefault();
+    newChat();
+  }
+});
+
+window.addEventListener('beforeunload', e => {
+  if (state.busy) { e.preventDefault(); e.returnValue = ''; }
+});
+
+/* ================= старт ================= */
+function renderNetList() {
+  const box = $('#net-list');
+  if (!box) return;
+  box.innerHTML = Object.values(MODELS).map((m, i) =>
+    `<div class="net-item" style="--m:${m.color};--i:${i}">
+       <span class="net-dot"></span>
+       <span class="net-name">${esc(m.name)}</span>
+       <span class="net-desc">${esc(m.desc)}</span>
+     </div>`).join('');
+}
+
+loadFactor();
+paintCntMode();
+renderFactor();
+renderNetList();
+loadTokenizer();
+
+const savedKey = localStorage.getItem('meowwq_key');
+if (savedKey) doLogin(savedKey, true);
+else show('screen-auth');
 </script>
 </body>
 </html>
-
